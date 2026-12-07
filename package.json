@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
+    "@tanstack/react-query": "^5.108.6",
+    "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-redux": "^9.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

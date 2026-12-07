@@ -1,0 +1,13 @@
+# Libraries
+
+External libraries installed in this project and their current implementation status.
+
+| Library | Version | Purpose | Status |
+| :--- | :--- | :--- | :--- |
+| `next` | `16.5.0` | React framework & App Router | Implemented |
+| `react` / `react-dom` | `19.3.1` | UI rendering | Implemented |
+| `lucide-react` | `1.88.0` | Icon library | Implemented |
+| `@tanstack/react-query` | `5.108.6` | Server state & data fetching | Implemented |
+| `@reduxjs/toolkit` | `2.16.0` | Global client state management | **Unimplemented** |
+| `react-redux` | `9.3.1` | React bindings for Redux | **Unimplemented** |
+| `tailwindcss` | `4.3.3` | Utility-first CSS styling | Implemented |
