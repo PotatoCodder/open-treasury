@@ -1,0 +1,103 @@
+.node {
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-lifecycle 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.link {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: link-lifecycle 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Cluster 1 (upper) */
+.c1Box1 {
+  animation-delay: 0s;
+}
+.c1Link1 {
+  animation-delay: 0.22s;
+}
+.c1Box2 {
+  animation-delay: 0.45s;
+}
+.c1Link2 {
+  animation-delay: 0.67s;
+}
+.c1Box3 {
+  animation-delay: 0.9s;
+}
+
+/* Cluster 2 (lower, half-cycle offset) */
+.c2Box1 {
+  animation-delay: 1.8s;
+}
+.c2Link1 {
+  animation-delay: 2.02s;
+}
+.c2Box2 {
+  animation-delay: 2.25s;
+}
+.c2Link2 {
+  animation-delay: 2.47s;
+}
+.c2Box3 {
+  animation-delay: 2.7s;
+}
+
+@keyframes node-lifecycle {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  14% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  52% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes link-lifecycle {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  8% {
+    opacity: 0.4;
+  }
+  24% {
+    opacity: 0.85;
+    stroke-dashoffset: 0;
+  }
+  48% {
+    opacity: 0.35;
+    stroke-dashoffset: 0;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .link {
+    animation: none;
+    opacity: 0.25;
+    stroke-dashoffset: 0;
+  }
+}
