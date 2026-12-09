@@ -219,7 +219,8 @@ export function SignupForm() {
               <div className="mb-6">
                 <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
                   <span>Step {step} of 4</span>
-                  <span>{Math.round((step / 4) * 100)}%</span>
+                  {/* the percentage seems so unnecessary */}
+                  {/* <span>{Math.round((step / 4) * 100)}%</span> */} 
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <motion.div
