@@ -1,0 +1,639 @@
+"use client";
+
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Mail,
+  Lock,
+  Phone,
+  ShieldCheck,
+} from "lucide-react";
+
+type FormValues = {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  phone: string;
+  code: string;
+};
+
+// Slide animation variants driven by navigation direction (1 = Next, -1 = Previous)
+const stepVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 28 : -28,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? -28 : 28,
+    opacity: 0,
+  }),
+};
+
+export function SignupForm() {
+  // 0 = Initial view (Google vs Manual), 1..5 = Manual Signup Steps
+  const [step, setStep] = useState<number>(0);
+  const [direction, setDirection] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+
+  // Password visibility toggles
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Unified state so data persists across steps
+  const [formData, setFormData] = useState<FormValues>({
+    email: "",
+    password: "",
+    confirmPassword: "",
+    phone: "",
+    code: "",
+  });
+
+  function updateField(field: keyof FormValues, value: string) {
+    setError("");
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  }
+
+  // Simulated async network request with Skeleton Shimmer
+  async function simulateAsyncAction(callback: () => void) {
+    setIsLoading(true);
+    setError("");
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    setIsLoading(false);
+    callback();
+  }
+
+  function goToStep(nextStep: number) {
+    setDirection(nextStep > step ? 1 : -1);
+
+    setError("");
+    setStep(nextStep);
+  }
+
+  function handleNext() {
+    // Step 1: Validate Email
+    if (step === 1) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email)) {
+        setError("Please enter a valid email address.");
+        return;
+      }
+      goToStep(2);
+    }
+
+    // Step 2: Validate Password & Confirm Password
+    else if (step === 2) {
+      if (formData.password.length < 8) {
+        setError("Password must be at least 8 characters long.");
+        return;
+      }
+      if (formData.password !== formData.confirmPassword) {
+        setError("Passwords do not match.");
+        return;
+      }
+      goToStep(3);
+    }
+
+    // Step 3: Validate Phone & Trigger SMS Code (with Skeleton Shimmer)
+    else if (step === 3) {
+      const digitsOnly = formData.phone.replace(/\D/g, "");
+      if (digitsOnly.length < 10) {
+        setError("Please enter a valid phone number (at least 10 digits).");
+        return;
+      }
+      simulateAsyncAction(() => {
+        goToStep(4);
+      });
+    }
+
+    // Step 4: Verify OTP Code & Complete Account Creation (with Skeleton Shimmer)
+    else if (step === 4) {
+      if (formData.code.trim().length < 4) {
+        setError("Please enter the verification code sent to your phone.");
+        return;
+      }
+      simulateAsyncAction(() => {
+        console.log("Account created:", formData);
+        goToStep(5);
+      });
+    }
+  }
+
+  function handlePrevious() {
+    if (isLoading) return;
+    goToStep(step - 1);
+  }
+
+  function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (step >= 1 && step <= 4 && !isLoading) {
+      handleNext();
+    }
+  }
+
+  return (
+    <div className="w-full max-w-md">
+      <AnimatePresence mode="wait">
+        {/* STEP 0: INITIAL LANDING VIEW */}
+        {step === 0 ? (
+          <motion.div
+            key="entry-view"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25 }}
+            className="flex flex-col gap-5"
+          >
+            {/* Header */}
+            <div className="flex flex-col gap-2">
+              <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+                Sign Up
+              </h2>
+              <p className="text-sm text-slate-500">
+                Enter your details to make your account.
+              </p>
+            </div>
+
+            {/* Google OAuth button */}
+            <button
+              type="button"
+              onClick={() => console.log("Google sign-in clicked")}
+              className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 active:scale-[0.99]"
+            >
+              <GoogleIcon className="h-5 w-5" />
+              <span>Continue with Google</span>
+            </button>
+
+            {/* Divider */}
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="mx-4 flex-shrink text-xs text-slate-500">
+                or make account manually
+              </span>
+              <div className="flex-grow border-t border-slate-200" />
+            </div>
+
+            {/* Manually sign up (Fixed contrast & hover state) */}
+            <button
+              type="button"
+              onClick={() => goToStep(1)}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#22568c] active:scale-[0.99]"
+            >
+              <span>Sign up manually</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+
+            {/* Sign in prompt */}
+            <p className="mt-1 text-center text-sm text-slate-500">
+              Already have an account?{" "}
+              <a
+                href="/login"
+                className="font-semibold text-blue-600 hover:underline"
+              >
+                Sign in
+              </a>
+            </p>
+          </motion.div>
+        ) : (
+          /* STEPS 1 TO 5: MULTI-STEP CARD */
+          <motion.div
+            key="wizard-card"
+            initial={{ opacity: 0, scale: 0.97, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 12 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+            className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50"
+          >
+            {/* Top Progress Indicator (Visible on Steps 1-4) */}
+            {step < 5 && (
+              <div className="mb-6">
+                <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
+                  <span>Step {step} of 4</span>
+                  <span>{Math.round((step / 4) * 100)}%</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <motion.div
+                    className="h-full bg-[#2b6cb0]"
+                    initial={false}
+                    animate={{ width: `${(step / 4) * 100}%` }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleFormSubmit} className="relative">
+              <AnimatePresence mode="wait" custom={direction}>
+                {/* SKELETON SHIMMER STATE DURING ASYNC TRANSITIONS */}
+                {isLoading ? (
+                  <motion.div
+                    key="skeleton-loader"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <FormSkeleton />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={step}
+                    custom={direction}
+                    variants={stepVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.24, ease: "easeInOut" }}
+                    className="flex flex-col gap-4"
+                  >
+                    {/* STEP 1: EMAIL */}
+                    {step === 1 && (
+                      <>
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#2b6cb0]">
+                            <Mail className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-slate-900">
+                              What&apos;s your email?
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              We&apos;ll use this for your account login.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-1 flex flex-col gap-1.5">
+                          <label
+                            htmlFor="email"
+                            className="text-xs font-medium text-slate-700"
+                          >
+                            Email address
+                          </label>
+                          <input
+                            id="email"
+                            type="email"
+                            autoFocus
+                            placeholder="you@example.com"
+                            value={formData.email}
+                            onChange={(e) =>
+                              updateField("email", e.target.value)
+                            }
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* STEP 2: PASSWORD & CONFIRM PASSWORD */}
+                    {step === 2 && (
+                      <>
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#2b6cb0]">
+                            <Lock className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-slate-900">
+                              Create a password
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              Must be at least 8 characters long.
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Password Field */}
+                        <div className="mt-1 flex flex-col gap-1.5">
+                          <label
+                            htmlFor="password"
+                            className="text-xs font-medium text-slate-700"
+                          >
+                            Password
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="password"
+                              type={showPassword ? "text" : "password"}
+                              autoFocus
+                              placeholder="••••••••"
+                              value={formData.password}
+                              onChange={(e) =>
+                                updateField("password", e.target.value)
+                              }
+                              className="w-full rounded-lg border border-slate-300 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((prev) => !prev)}
+                              aria-label={
+                                showPassword ? "Hide password" : "Show password"
+                              }
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            >
+                              {showPassword ? (
+                                <EyeOff className="h-4 w-4" />
+                              ) : (
+                                <Eye className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Confirm Password Field */}
+                        <div className="flex flex-col gap-1.5">
+                          <label
+                            htmlFor="confirmPassword"
+                            className="text-xs font-medium text-slate-700"
+                          >
+                            Confirm password
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="confirmPassword"
+                              type={showConfirmPassword ? "text" : "password"}
+                              placeholder="••••••••"
+                              value={formData.confirmPassword}
+                              onChange={(e) =>
+                                updateField("confirmPassword", e.target.value)
+                              }
+                              className="w-full rounded-lg border border-slate-300 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowConfirmPassword((prev) => !prev)
+                              }
+                              aria-label={
+                                showConfirmPassword
+                                  ? "Hide confirm password"
+                                  : "Show confirm password"
+                              }
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            >
+                              {showConfirmPassword ? (
+                                <EyeOff className="h-4 w-4" />
+                              ) : (
+                                <Eye className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {/* STEP 3: PHONE NUMBER */}
+                    {step === 3 && (
+                      <>
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#2b6cb0]">
+                            <Phone className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-slate-900">
+                              Add your phone number
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              We&apos;ll send a verification code via SMS.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-1 flex flex-col gap-1.5">
+                          <label
+                            htmlFor="phone"
+                            className="text-xs font-medium text-slate-700"
+                          >
+                            Phone number
+                          </label>
+                          <input
+                            id="phone"
+                            type="tel"
+                            autoFocus
+                            placeholder="+63 000-0000"
+                            value={formData.phone}
+                            onChange={(e) =>
+                              updateField("phone", e.target.value)
+                            }
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* STEP 4: VERIFY PHONE CODE */}
+                    {step === 4 && (
+                      <>
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#2b6cb0]">
+                            <ShieldCheck className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-slate-900">
+                              Verify your number
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              Sent to{" "}
+                              <span className="font-medium text-slate-700">
+                                {formData.phone}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-1 flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between">
+                            <label
+                              htmlFor="code"
+                              className="text-xs font-medium text-slate-700"
+                            >
+                              Verification code
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                simulateAsyncAction(() => {
+                                  console.log("Resent code to", formData.phone);
+                                })
+                              }
+                              className="text-xs font-medium text-[#2b6cb0] hover:underline"
+                            >
+                              Resend code
+                            </button>
+                          </div>
+                          <input
+                            id="code"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            autoFocus
+                            placeholder="123456"
+                            value={formData.code}
+                            onChange={(e) =>
+                              updateField(
+                                "code",
+                                e.target.value.replace(/\D/g, "")
+                              )
+                            }
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-center text-lg font-semibold tracking-[0.35em] text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* STEP 5: SUCCESSFUL WITH ANIMATED LUCIDE CHECKMARK */}
+                    {step === 5 && (
+                      <div className="flex flex-col items-center py-4 text-center">
+                        <motion.div
+                          initial={{ scale: 0, rotate: -30 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 280,
+                            damping: 18,
+                          }}
+                          className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600"
+                        >
+                          <motion.span
+                            initial={{ scale: 0.8, opacity: 0.6 }}
+                            animate={{ scale: 1.45, opacity: 0 }}
+                            transition={{ duration: 0.9, ease: "easeOut" }}
+                            className="absolute inset-0 rounded-full bg-emerald-400"
+                          />
+                          <Check className="h-8 w-8 stroke-[2.75]" />
+                        </motion.div>
+
+                        <h3 className="text-xl font-bold text-slate-900">
+                          Account Created!
+                        </h3>
+                        <p className="mt-1.5 max-w-xs text-sm text-slate-500">
+                          Your email and phone number have been verified. You&apos;re
+                          all set to get started.
+                        </p>
+
+                        <div className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                          <span className="truncate">{formData.email}</span>
+                        </div>
+
+                        <a
+                          href="/dashboard"
+                          className="mt-6 flex w-full items-center justify-center rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-medium text-white transition hover:bg-[#22568c]"
+                        >
+                          Continue to Dashboard
+                        </a>
+                      </div>
+                    )}
+
+                    {/* Inline Validation Error */}
+                    {error && (
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-xs font-medium text-red-600"
+                      >
+                        {error}
+                      </motion.p>
+                    )}
+
+                    {/* Navigation Buttons (Previous & Next) for Steps 1–4 */}
+                    {step >= 1 && step <= 4 && (
+                      <div className="mt-3 flex items-center justify-between gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={handlePrevious}
+                          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                          <span>Previous</span>
+                        </button>
+
+                        <button
+                          type="submit"
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2b6cb0] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#22568c] active:scale-[0.98]"
+                        >
+                          <span>
+                            {step === 3
+                              ? "Send Code"
+                              : step === 4
+                                ? "Verify & Finish"
+                                : "Next"}
+                          </span>
+                          {step < 4 && <ArrowRight className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/**
+ * Skeleton Shimmer Loader matching the exact height/shape of a form step
+ * to prevent layout shift during async SMS/verification transitions.
+ */
+function FormSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 py-1" aria-busy="true" aria-live="polite">
+      {/* Header icon + title shimmer */}
+      <div className="flex items-center gap-3">
+        <div className="h-9 w-9 animate-pulse rounded-lg bg-slate-200" />
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="h-4 w-2/5 animate-pulse rounded bg-slate-200" />
+          <div className="h-3 w-3/5 animate-pulse rounded bg-slate-100" />
+        </div>
+      </div>
+
+      {/* Input label + input field shimmer */}
+      <div className="mt-1 flex flex-col gap-2">
+        <div className="h-3 w-24 animate-pulse rounded bg-slate-200" />
+        <div className="h-10 w-full animate-pulse rounded-lg bg-slate-200/80" />
+      </div>
+
+      {/* Action buttons shimmer */}
+      <div className="mt-3 flex items-center justify-between gap-3 pt-2">
+        <div className="h-10 w-28 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-10 flex-1 animate-pulse rounded-lg bg-slate-200" />
+      </div>
+    </div>
+  );
+}
+
+// The SVG Icon for Google
+function GoogleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
