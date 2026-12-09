@@ -1,7 +1,9 @@
 "use client";
 
+{/* 1. Identify the time of the Day */}
 import { useSyncExternalStore } from "react";
 
+{/* 2. Components */}
 import { TIME_GREETINGS, type TimeOfDay } from "../constants/greetings";
 import { SplitTextReveal } from "@/components/ui/SplitTextReveal";
 
@@ -12,7 +14,7 @@ function getTimeOfDay(): TimeOfDay {
   return "evening";
 }
 
-// No-op subscription since we only need the device clock on mount
+// No-op subscription since they only need the device clock on mount
 const emptySubscribe = () => () => {};
 
 export function HeroGreeting() {
