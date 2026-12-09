@@ -1,11 +1,10 @@
 "use client";
 
-{/* 1. Identify the time of the Day */}
 import { useSyncExternalStore } from "react";
 
-{/* 2. Components */}
-import { TIME_GREETINGS, type TimeOfDay } from "../constants/greetings";
 import { SplitTextReveal } from "@/components/ui/SplitTextReveal";
+
+import { TIME_GREETINGS, type TimeOfDay } from "../constants/greetings";
 
 function getTimeOfDay(): TimeOfDay {
   const hour = new Date().getHours();
@@ -14,14 +13,19 @@ function getTimeOfDay(): TimeOfDay {
   return "evening";
 }
 
-// No-op subscription since they only need the device clock on mount
+// No-op subscription since we only need the client's local clock on mount
 const emptySubscribe = () => () => {};
 
+/**
+ * Renders a time-of-day greeting using the client's local clock.
+ * Uses `useSyncExternalStore` with a `null` server snapshot to avoid
+ * SSR/client hydration mismatches while reserving vertical space.
+ */
 export function HeroGreeting() {
   const timeOfDay = useSyncExternalStore(
     emptySubscribe,
-    getTimeOfDay, // Runs on the client (reads device time)
-    () => null    // Runs on the server (avoids hydration mismatch)
+    getTimeOfDay,
+    () => null
   );
 
   return (
@@ -29,6 +33,7 @@ export function HeroGreeting() {
       {timeOfDay ? (
         <SplitTextReveal text={TIME_GREETINGS[timeOfDay]} delay={0.05} />
       ) : (
+        // Hidden placeholder preserves line-height before client hydration completes
         <span className="opacity-0">Good afternoon.</span>
       )}
     </h1>
