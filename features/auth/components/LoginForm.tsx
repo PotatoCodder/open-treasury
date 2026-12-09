@@ -2,34 +2,72 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { motion } from "motion/react";
+
+import { loginSchema, type LoginInput } from "./schema/schemas";
+
+type FieldErrors = Partial<Record<keyof LoginInput, string>>;
 
 /**
  * Login form component for the auth feature.
- * Uses uncontrolled `FormData` submission to avoid unnecessary re-renders
- * before the auth mutation endpoint is connected.
+ * Validates inputs against `loginSchema` via uncontrolled `FormData` on submit.
  */
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
 
+  /**
+   * Clears a single field's validation error as soon as the user edits it.
+   */
+  function clearFieldError(field: keyof LoginInput) {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  }
+
+  /**
+   * Extracts credentials via `FormData`, validates them with `loginSchema`,
+   * and maps the first Zod issue per field into `errors`.
+   */
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    console.log({
-      email: formData.get("email"),
-      password: formData.get("password"),
-    });
+
+    const rawData = {
+      email: String(formData.get("email") ?? ""),
+      password: String(formData.get("password") ?? ""),
+    };
+
+    const result = loginSchema.safeParse(rawData);
+
+    if (!result.success) {
+      const fieldErrors: FieldErrors = {};
+      for (const issue of result.error.issues) {
+        const field = issue.path[0] as keyof LoginInput;
+        if (!fieldErrors[field]) {
+          fieldErrors[field] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setErrors({});
+    // TODO: Wire up actual login API / Server Action with `result.data`
+    console.log("Valid login payload:", result.data);
   }
 
   return (
     <motion.form
+      noValidate
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="flex w-full max-w-md flex-col gap-5"
       onSubmit={handleSubmit}
     >
+      {/* Header */}
       <div className="flex flex-col gap-2">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900">
           Log in
@@ -39,6 +77,7 @@ export function LoginForm() {
         </p>
       </div>
 
+      {/* Email field */}
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="email"
@@ -51,11 +90,23 @@ export function LoginForm() {
           name="email"
           type="email"
           placeholder="useremail@email.com"
-          required
-          className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          onChange={() => clearFieldError("email")}
+          aria-invalid={Boolean(errors.email)}
+          className={`rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+            errors.email
+              ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+              : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
+          }`}
         />
+        {errors.email && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{errors.email}</span>
+          </p>
+        )}
       </div>
 
+      {/* Password field + Forgot password */}
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="password"
@@ -69,8 +120,13 @@ export function LoginForm() {
             name="password"
             type={showPassword ? "text" : "password"}
             placeholder="Enter your password"
-            required
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            onChange={() => clearFieldError("password")}
+            aria-invalid={Boolean(errors.password)}
+            className={`w-full rounded-lg border bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+              errors.password
+                ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
+            }`}
           />
           <button
             type="button"
@@ -85,6 +141,14 @@ export function LoginForm() {
             )}
           </button>
         </div>
+
+        {errors.password && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{errors.password}</span>
+          </p>
+        )}
+
         <div className="mt-1 flex justify-end">
           <Link
             href="/forgot-password"
@@ -95,6 +159,7 @@ export function LoginForm() {
         </div>
       </div>
 
+      {/* Primary Log in button */}
       <button
         type="submit"
         className="w-full rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-semibold text-white transition hover:bg-[#235a94] focus:outline-none focus:ring-2 focus:ring-blue-600/40"
@@ -102,6 +167,7 @@ export function LoginForm() {
         Log in
       </button>
 
+      {/* Divider */}
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-slate-200" />
         <span className="mx-4 flex-shrink text-xs text-slate-500">
@@ -110,6 +176,7 @@ export function LoginForm() {
         <div className="flex-grow border-t border-slate-200" />
       </div>
 
+      {/* Google OAuth button */}
       <button
         type="button"
         onClick={() => console.log("Google sign-in clicked")}
@@ -119,6 +186,7 @@ export function LoginForm() {
         <span>Continue with Google</span>
       </button>
 
+      {/* Sign up prompt */}
       <p className="mt-1 text-center text-sm text-slate-500">
         Don&apos;t have an account?{" "}
         <Link
@@ -132,13 +200,12 @@ export function LoginForm() {
   );
 }
 
+/**
+ * Decorative multi-color Google "G" SVG mark for the OAuth button.
+ */
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
