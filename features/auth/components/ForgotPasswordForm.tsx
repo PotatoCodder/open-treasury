@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowLeft,
   CheckCircle2,
   Eye,
@@ -13,12 +14,18 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import {
+  forgotPasswordEmailSchema,
+  forgotPasswordOtpSchema,
+  forgotPasswordResetSchema,
+} from "./schema/schemas";
+
 type Step = "email" | "otp" | "reset";
 
 /**
  * Three-step account recovery form (`email` -> `otp` -> `reset`).
  * Retains entered email and OTP across steps so the final password reset
- * payload can be submitted atomically once backend endpoints are set up.
+ * payload can be submitted atomically once backend endpoints are wired up.
  */
 export function ForgotPasswordForm() {
   const [step, setStep] = useState<Step>("email");
@@ -30,37 +37,59 @@ export function ForgotPasswordForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * Validates the recovery email with Zod and advances to the OTP verification step.
+   */
   function handleSendOtp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const result = forgotPasswordEmailSchema.safeParse({ email });
+    if (!result.success) {
+      setError(result.error.issues[0].message);
+      return;
+    }
+
     setError(null);
-    // TODO: Call your send-OTP API endpoint with `email`
+    // TODO: Call your send-OTP API / Server Action with `result.data.email`
     setStep("otp");
   }
 
+  /**
+   * Validates the 6-digit OTP format with Zod and advances to the password reset step.
+   */
   function handleVerifyOtp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
-    if (otp.trim().length < 6) {
-      setError("Please enter the 6-digit verification code.");
+    const result = forgotPasswordOtpSchema.safeParse({ otp });
+    if (!result.success) {
+      setError(result.error.issues[0].message);
       return;
     }
-    // TODO: Verify `otp` against your backend
+
+    setError(null);
+    // TODO: Verify `result.data.otp` against your backend
     setStep("reset");
   }
 
+  /**
+   * Validates the new password and confirmation with Zod before submitting the reset payload.
+   */
   function handleResetPassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const result = forgotPasswordResetSchema.safeParse({
+      password,
+      confirmPassword,
+    });
+    if (!result.success) {
+      setError(result.error.issues[0].message);
+      return;
+    }
+
     setError(null);
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
     // TODO: Submit new password to backend, then redirect to /login
-    console.log({ email, otp, password });
+    console.log("Valid password reset payload:", {
+      email,
+      otp,
+      password: result.data.password,
+    });
   }
 
   return (
@@ -70,7 +99,7 @@ export function ForgotPasswordForm() {
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-8 shadow-2xl"
     >
-      {/* Progress bars stay lit for completed and active steps */}
+      {/* Step progress indicator */}
       <div className="mb-6 flex items-center gap-2">
         {(["email", "otp", "reset"] as Step[]).map((s, idx) => {
           const currentIndex = ["email", "otp", "reset"].indexOf(step);
@@ -86,11 +115,12 @@ export function ForgotPasswordForm() {
         })}
       </div>
 
-      {/* Wait for the outgoing step to exit before mounting the next step */}
       <AnimatePresence mode="wait">
+        {/* STEP 1: ENTER EMAIL */}
         {step === "email" && (
           <motion.form
             key="step-email"
+            noValidate
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -12 }}
@@ -121,13 +151,28 @@ export function ForgotPasswordForm() {
               <input
                 id="reset-email"
                 type="email"
+                autoFocus
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setError(null);
+                  setEmail(e.target.value);
+                }}
                 placeholder="useremail@email.com"
-                required
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                aria-invalid={Boolean(error)}
+                className={`rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                  error
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                    : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
+                }`}
               />
             </div>
+
+            {error && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </p>
+            )}
 
             <button
               type="submit"
@@ -138,9 +183,11 @@ export function ForgotPasswordForm() {
           </motion.form>
         )}
 
+        {/* STEP 2: ENTER OTP */}
         {step === "otp" && (
           <motion.form
             key="step-otp"
+            noValidate
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -12 }}
@@ -173,16 +220,28 @@ export function ForgotPasswordForm() {
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
+                autoFocus
                 value={otp}
-                // Strip non-digits so pasted or typed codes remain strictly numeric
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => {
+                  setError(null);
+                  setOtp(e.target.value.replace(/\D/g, ""));
+                }}
                 placeholder="000000"
-                required
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 placeholder:text-slate-300 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                aria-invalid={Boolean(error)}
+                className={`rounded-lg border bg-white px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 ${
+                  error
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                    : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
+                }`}
               />
             </div>
 
-            {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+            {error && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </p>
+            )}
 
             <button
               type="submit"
@@ -204,7 +263,10 @@ export function ForgotPasswordForm() {
               </button>
               <button
                 type="button"
-                onClick={() => console.log("Resend OTP to", email)}
+                onClick={() => {
+                  setError(null);
+                  console.log("Resend OTP to", email);
+                }}
                 className="font-semibold text-blue-600 hover:underline"
               >
                 Resend OTP
@@ -213,9 +275,11 @@ export function ForgotPasswordForm() {
           </motion.form>
         )}
 
+        {/* STEP 3: NEW PASSWORD + RE-ENTER PASSWORD */}
         {step === "reset" && (
           <motion.form
             key="step-reset"
+            noValidate
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -12 }}
@@ -231,10 +295,11 @@ export function ForgotPasswordForm() {
                 Set new password
               </h1>
               <p className="text-sm text-slate-500">
-                Choose a strong password for your account.
+                At least 8 characters, 1 uppercase letter &amp; 1 number.
               </p>
             </div>
 
+            {/* New password */}
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="new-password"
@@ -246,11 +311,19 @@ export function ForgotPasswordForm() {
                 <input
                   id="new-password"
                   type={showPassword ? "text" : "password"}
+                  autoFocus
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setError(null);
+                    setPassword(e.target.value);
+                  }}
                   placeholder="Enter new password"
-                  required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  aria-invalid={Boolean(error)}
+                  className={`w-full rounded-lg border bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                    error
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                      : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
+                  }`}
                 />
                 <button
                   type="button"
@@ -267,6 +340,7 @@ export function ForgotPasswordForm() {
               </div>
             </div>
 
+            {/* Re-enter password */}
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="confirm-password"
@@ -279,10 +353,17 @@ export function ForgotPasswordForm() {
                   id="confirm-password"
                   type={showConfirmPassword ? "text" : "password"}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setError(null);
+                    setConfirmPassword(e.target.value);
+                  }}
                   placeholder="Re-enter new password"
-                  required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  aria-invalid={Boolean(error)}
+                  className={`w-full rounded-lg border bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                    error
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                      : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
+                  }`}
                 />
                 <button
                   type="button"
@@ -301,7 +382,12 @@ export function ForgotPasswordForm() {
               </div>
             </div>
 
-            {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+            {error && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </p>
+            )}
 
             <button
               type="submit"
@@ -314,6 +400,7 @@ export function ForgotPasswordForm() {
         )}
       </AnimatePresence>
 
+      {/* Back to Login link */}
       <div className="mt-6 border-t border-slate-100 pt-4 text-center">
         <Link
           href="/login"
