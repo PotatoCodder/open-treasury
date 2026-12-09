@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
+import { motion } from "motion/react";
 
 /**
  * Login form component for the auth feature.
+ * Uses uncontrolled `FormData` submission to avoid unnecessary re-renders
+ * before the auth mutation endpoint is connected.
  */
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
 
-  // Form submission
-  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     console.log({
@@ -20,11 +23,13 @@ export function LoginForm() {
   }
 
   return (
-    <form
+    <motion.form
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="flex w-full max-w-md flex-col gap-5"
       onSubmit={handleSubmit}
     >
-      {/* Header */}
       <div className="flex flex-col gap-2">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900">
           Log in
@@ -34,7 +39,6 @@ export function LoginForm() {
         </p>
       </div>
 
-      {/* Email field */}
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="email"
@@ -52,7 +56,6 @@ export function LoginForm() {
         />
       </div>
 
-      {/* Password field + Forgot password */}
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="password"
@@ -83,16 +86,15 @@ export function LoginForm() {
           </button>
         </div>
         <div className="mt-1 flex justify-end">
-          <a
+          <Link
             href="/forgot-password"
             className="text-sm font-medium text-blue-600 hover:underline"
           >
             Forgot password?
-          </a>
+          </Link>
         </div>
       </div>
 
-      {/* Primary Log in button */}
       <button
         type="submit"
         className="w-full rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-semibold text-white transition hover:bg-[#235a94] focus:outline-none focus:ring-2 focus:ring-blue-600/40"
@@ -100,7 +102,6 @@ export function LoginForm() {
         Log in
       </button>
 
-      {/* Divider */}
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-slate-200" />
         <span className="mx-4 flex-shrink text-xs text-slate-500">
@@ -109,7 +110,6 @@ export function LoginForm() {
         <div className="flex-grow border-t border-slate-200" />
       </div>
 
-      {/* Google OAuth button */}
       <button
         type="button"
         onClick={() => console.log("Google sign-in clicked")}
@@ -119,21 +119,19 @@ export function LoginForm() {
         <span>Continue with Google</span>
       </button>
 
-      {/* Sign up prompt */}
       <p className="mt-1 text-center text-sm text-slate-500">
         Don&apos;t have an account?{" "}
-        <a
+        <Link
           href="/signup"
           className="font-semibold text-blue-600 hover:underline"
         >
           Sign up
-        </a>
+        </Link>
       </p>
-    </form>
+    </motion.form>
   );
 }
 
-// The SVG Icon for Google
 function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg

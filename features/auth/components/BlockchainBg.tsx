@@ -2,6 +2,8 @@ import styles from "./BlockchainBg.module.css";
 
 /**
  * Ephemeral three-cluster SVG blockchain background animation for the auth hero panel.
+ * Uses `pathLength={100}` so CSS `stroke-dasharray: 100` animates every link uniformly
+ * regardless of segment length, and spaces clusters outside the greeting area.
  */
 export function BlockchainBg() {
   const nodeColors =

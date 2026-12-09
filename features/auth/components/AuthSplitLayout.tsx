@@ -20,19 +20,16 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
       >
         <BlockchainBg />
 
-        {/* Top slot reserved for the Light/Dark theme toggle */}
+        {/* Top slot reserved for the theme toggle; bottom spacer keeps the greeting vertically centered */}
         <div className="relative z-10" />
 
-        {/* Centered hero greeting */}
         <div className="relative z-10 my-auto">
           <HeroGreeting />
         </div>
 
-        {/* Bottom balance spacer */}
         <div className="relative z-10" />
       </section>
 
-      {/* Right form panel */}
       <main className="flex flex-1 items-center justify-center bg-neutral-50 p-6 text-neutral-950 dark:bg-[#0a0a0a] dark:text-neutral-50 sm:p-12">
         <div className="w-full max-w-sm">{children}</div>
       </main>

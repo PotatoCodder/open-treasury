@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+
+import {
+  ForgotPasswordForm,
+  FullScreenBlockchainBg,
+} from "@/features/auth";
+
+export const metadata: Metadata = {
+  title: "Account Recovery",
+};
+
+/**
+ * Forgot password / account recovery route (/forgot-password).
+ */
+export default function ForgotPasswordPage() {
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#111B2E] p-6">
+      <FullScreenBlockchainBg />
+
+      {/* Elevate form card above the absolute-positioned background SVG */}
+      <div className="relative z-10 flex w-full justify-center">
+        <ForgotPasswordForm />
+      </div>
+    </main>
+  );
+}

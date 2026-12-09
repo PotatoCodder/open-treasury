@@ -39,6 +39,12 @@ const stepVariants = {
   }),
 };
 
+/**
+ * Multi-step account registration flow (step 0 entry -> steps 1-4 credentials,
+ * phone, and OTP verification -> step 5 completion).
+ * Keeps unified `formData` state across steps so navigating back preserves input,
+ * and uses `direction` with `stepVariants` for directional slide transitions.
+ */
 export function SignupForm() {
   // 0 = Initial view (Google vs Manual), 1..5 = Manual Signup Steps
   const [step, setStep] = useState<number>(0);
@@ -615,7 +621,6 @@ function FormSkeleton() {
   );
 }
 
-// The SVG Icon for Google
 function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
