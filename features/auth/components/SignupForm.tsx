@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
+  AlertCircle,
   Eye,
   EyeOff,
   ArrowLeft,
@@ -15,13 +17,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-type FormValues = {
-  email: string;
-  password: string;
-  confirmPassword: string;
-  phone: string;
-  code: string;
-};
+import {
+  signupEmailSchema,
+  signupPasswordSchema,
+  signupPhoneSchema,
+  signupOtpSchema,
+  type SignupInput,
+} from "./schema/schemas";
 
 // Slide animation variants driven by navigation direction (1 = Next, -1 = Previous)
 const stepVariants = {
@@ -42,22 +44,17 @@ const stepVariants = {
 /**
  * Multi-step account registration flow (step 0 entry -> steps 1-4 credentials,
  * phone, and OTP verification -> step 5 completion).
- * Keeps unified `formData` state across steps so navigating back preserves input,
- * and uses `direction` with `stepVariants` for directional slide transitions.
  */
 export function SignupForm() {
-  // 0 = Initial view (Google vs Manual), 1..5 = Manual Signup Steps
   const [step, setStep] = useState<number>(0);
   const [direction, setDirection] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
-  // Password visibility toggles
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Unified state so data persists across steps
-  const [formData, setFormData] = useState<FormValues>({
+  const [formData, setFormData] = useState<SignupInput>({
     email: "",
     password: "",
     confirmPassword: "",
@@ -65,12 +62,17 @@ export function SignupForm() {
     code: "",
   });
 
-  function updateField(field: keyof FormValues, value: string) {
+  /**
+   * Updates a single signup field in state and clears any active step error.
+   */
+  function updateField(field: keyof SignupInput, value: string) {
     setError("");
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  // Simulated async network request with Skeleton Shimmer
+  /**
+   * Simulates an async API round-trip while showing the skeleton shimmer state.
+   */
   async function simulateAsyncAction(callback: () => void) {
     setIsLoading(true);
     setError("");
@@ -79,42 +81,47 @@ export function SignupForm() {
     callback();
   }
 
+  /**
+   * Transitions to `nextStep`, updating slide `direction` based on forward/backward movement.
+   */
   function goToStep(nextStep: number) {
     setDirection(nextStep > step ? 1 : -1);
-
     setError("");
     setStep(nextStep);
   }
 
+  /**
+   * Validates the current step's fields against its Zod schema before advancing.
+   */
   function handleNext() {
-    // Step 1: Validate Email
+    // Step 1: Validate Email with Zod
     if (step === 1) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.email)) {
-        setError("Please enter a valid email address.");
+      const result = signupEmailSchema.safeParse({ email: formData.email });
+      if (!result.success) {
+        setError(result.error.issues[0].message);
         return;
       }
       goToStep(2);
     }
 
-    // Step 2: Validate Password & Confirm Password
+    // Step 2: Validate Password & Confirm Password with Zod
     else if (step === 2) {
-      if (formData.password.length < 8) {
-        setError("Password must be at least 8 characters long.");
-        return;
-      }
-      if (formData.password !== formData.confirmPassword) {
-        setError("Passwords do not match.");
+      const result = signupPasswordSchema.safeParse({
+        password: formData.password,
+        confirmPassword: formData.confirmPassword,
+      });
+      if (!result.success) {
+        setError(result.error.issues[0].message);
         return;
       }
       goToStep(3);
     }
 
-    // Step 3: Validate Phone & Trigger SMS Code (with Skeleton Shimmer)
+    // Step 3: Validate Phone & Trigger SMS Code
     else if (step === 3) {
-      const digitsOnly = formData.phone.replace(/\D/g, "");
-      if (digitsOnly.length < 10) {
-        setError("Please enter a valid phone number (at least 10 digits).");
+      const result = signupPhoneSchema.safeParse({ phone: formData.phone });
+      if (!result.success) {
+        setError(result.error.issues[0].message);
         return;
       }
       simulateAsyncAction(() => {
@@ -122,10 +129,11 @@ export function SignupForm() {
       });
     }
 
-    // Step 4: Verify OTP Code & Complete Account Creation (with Skeleton Shimmer)
+    // Step 4: Verify 6-Digit OTP Code & Complete Account Creation
     else if (step === 4) {
-      if (formData.code.trim().length < 4) {
-        setError("Please enter the verification code sent to your phone.");
+      const result = signupOtpSchema.safeParse({ code: formData.code });
+      if (!result.success) {
+        setError(result.error.issues[0].message);
         return;
       }
       simulateAsyncAction(() => {
@@ -135,11 +143,17 @@ export function SignupForm() {
     }
   }
 
+  /**
+   * Navigates back one step unless an async transition is currently in flight.
+   */
   function handlePrevious() {
     if (isLoading) return;
     goToStep(step - 1);
   }
 
+  /**
+   * Handles Enter-key form submissions on active manual signup steps (1-4).
+   */
   function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (step >= 1 && step <= 4 && !isLoading) {
@@ -157,7 +171,7 @@ export function SignupForm() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col gap-5"
           >
             {/* Header */}
@@ -189,7 +203,7 @@ export function SignupForm() {
               <div className="flex-grow border-t border-slate-200" />
             </div>
 
-            {/* Manually sign up (Fixed contrast & hover state) */}
+            {/* Manually sign up */}
             <button
               type="button"
               onClick={() => goToStep(1)}
@@ -199,15 +213,15 @@ export function SignupForm() {
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            {/* Sign in prompt */}
+            {/* Sign in prompt (client-side Link preserves split layout state) */}
             <p className="mt-1 text-center text-sm text-slate-500">
               Already have an account?{" "}
-              <a
+              <Link
                 href="/login"
                 className="font-semibold text-blue-600 hover:underline"
               >
                 Sign in
-              </a>
+              </Link>
             </p>
           </motion.div>
         ) : (
@@ -217,7 +231,7 @@ export function SignupForm() {
             initial={{ opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
-            transition={{ duration: 0.28, ease: "easeOut" }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50"
           >
             {/* Top Progress Indicator (Visible on Steps 1-4) */}
@@ -225,8 +239,6 @@ export function SignupForm() {
               <div className="mb-6">
                 <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
                   <span>Step {step} of 4</span>
-                  {/* the percentage seems so unnecessary */}
-                  {/* <span>{Math.round((step / 4) * 100)}%</span> */} 
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <motion.div
@@ -239,9 +251,8 @@ export function SignupForm() {
               </div>
             )}
 
-            <form onSubmit={handleFormSubmit} className="relative">
+            <form noValidate onSubmit={handleFormSubmit} className="relative">
               <AnimatePresence mode="wait" custom={direction}>
-                {/* SKELETON SHIMMER STATE DURING ASYNC TRANSITIONS */}
                 {isLoading ? (
                   <motion.div
                     key="skeleton-loader"
@@ -296,7 +307,11 @@ export function SignupForm() {
                             onChange={(e) =>
                               updateField("email", e.target.value)
                             }
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                            className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                              error
+                                ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                                : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
+                            }`}
                           />
                         </div>
                       </>
@@ -314,7 +329,8 @@ export function SignupForm() {
                               Create a password
                             </h3>
                             <p className="text-xs text-slate-500">
-                              Must be at least 8 characters long.
+                              At least 8 characters, 1 uppercase letter &amp; 1
+                              number.
                             </p>
                           </div>
                         </div>
@@ -337,7 +353,11 @@ export function SignupForm() {
                               onChange={(e) =>
                                 updateField("password", e.target.value)
                               }
-                              className="w-full rounded-lg border border-slate-300 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                              className={`w-full rounded-lg border py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                                error
+                                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                                  : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
+                              }`}
                             />
                             <button
                               type="button"
@@ -373,7 +393,11 @@ export function SignupForm() {
                               onChange={(e) =>
                                 updateField("confirmPassword", e.target.value)
                               }
-                              className="w-full rounded-lg border border-slate-300 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                              className={`w-full rounded-lg border py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                                error
+                                  ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                                  : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
+                              }`}
                             />
                             <button
                               type="button"
@@ -426,12 +450,16 @@ export function SignupForm() {
                             id="phone"
                             type="tel"
                             autoFocus
-                            placeholder="+63 000-0000"
+                            placeholder="+63 900 000 0000"
                             value={formData.phone}
                             onChange={(e) =>
                               updateField("phone", e.target.value)
                             }
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                            className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                              error
+                                ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                                : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
+                            }`}
                           />
                         </div>
                       </>
@@ -491,7 +519,11 @@ export function SignupForm() {
                                 e.target.value.replace(/\D/g, "")
                               )
                             }
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-center text-lg font-semibold tracking-[0.35em] text-slate-900 outline-none transition focus:border-[#2b6cb0] focus:ring-2 focus:ring-[#2b6cb0]/20"
+                            className={`w-full rounded-lg border px-3.5 py-2.5 text-center text-lg font-semibold tracking-[0.35em] text-slate-900 outline-none transition focus:ring-2 ${
+                              error
+                                ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                                : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
+                            }`}
                           />
                         </div>
                       </>
@@ -532,12 +564,12 @@ export function SignupForm() {
                           <span className="truncate">{formData.email}</span>
                         </div>
 
-                        <a
+                        <Link
                           href="/dashboard"
                           className="mt-6 flex w-full items-center justify-center rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-medium text-white transition hover:bg-[#22568c]"
                         >
                           Continue to Dashboard
-                        </a>
+                        </Link>
                       </div>
                     )}
 
@@ -546,9 +578,10 @@ export function SignupForm() {
                       <motion.p
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-xs font-medium text-red-600"
+                        className="flex items-center gap-1.5 text-xs font-medium text-red-600"
                       >
-                        {error}
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{error}</span>
                       </motion.p>
                     )}
 
@@ -591,13 +624,12 @@ export function SignupForm() {
 }
 
 /**
- * Skeleton Shimmer Loader matching the exact height/shape of a form step
- * to prevent layout shift during async SMS/verification transitions.
+ * Skeleton shimmer placeholder matching step card dimensions to prevent layout shift
+ * while async SMS/OTP steps are loading.
  */
 function FormSkeleton() {
   return (
     <div className="flex flex-col gap-4 py-1" aria-busy="true" aria-live="polite">
-      {/* Header icon + title shimmer */}
       <div className="flex items-center gap-3">
         <div className="h-9 w-9 animate-pulse rounded-lg bg-slate-200" />
         <div className="flex flex-1 flex-col gap-2">
@@ -606,13 +638,11 @@ function FormSkeleton() {
         </div>
       </div>
 
-      {/* Input label + input field shimmer */}
       <div className="mt-1 flex flex-col gap-2">
         <div className="h-3 w-24 animate-pulse rounded bg-slate-200" />
         <div className="h-10 w-full animate-pulse rounded-lg bg-slate-200/80" />
       </div>
 
-      {/* Action buttons shimmer */}
       <div className="mt-3 flex items-center justify-between gap-3 pt-2">
         <div className="h-10 w-28 animate-pulse rounded-lg bg-slate-200" />
         <div className="h-10 flex-1 animate-pulse rounded-lg bg-slate-200" />
@@ -621,6 +651,9 @@ function FormSkeleton() {
   );
 }
 
+/**
+ * Decorative multi-color Google "G" SVG mark for the OAuth button.
+ */
 function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
