@@ -97,7 +97,7 @@
   .node,
   .link {
     animation: none;
-    opacity: 0.25;
+    opacity: 0.18;
     stroke-dashoffset: 0;
   }
 }
