@@ -1,6 +1,7 @@
 // 1. Components
 export { AuthSplitLayout } from "./components/AuthSplitLayout";
 export { LoginForm } from "./components/LoginForm";
+export { SignupForm } from "./components/SignupForm";
 
 // 2. Authentication API
 export { loginWithCredentials } from "./api/authApi";

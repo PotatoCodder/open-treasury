@@ -1,33 +1,36 @@
-import { randomInt } from "node:crypto";
-import { Suspense } from "react";
-import { connection } from "next/server";
+"use client";
 
-import { HERO_GREETINGS } from "../constants/greetings";
-import { ScrambleText } from "@/components/ui/ScrambleText";
+{/* 1. Identify the time of the Day */}
+import { useSyncExternalStore } from "react";
 
-async function RandomGreetingText() {
-  await connection();
-  const index = randomInt(HERO_GREETINGS.length);
-  return (
-    <ScrambleText
-      text={HERO_GREETINGS[index]}
-      scrambleTime={0.5}
-      revealTime={1.5}
-    />
-  );
+{/* 2. Components */}
+import { TIME_GREETINGS, type TimeOfDay } from "../constants/greetings";
+import { SplitTextReveal } from "@/components/ui/SplitTextReveal";
+
+function getTimeOfDay(): TimeOfDay {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 18) return "afternoon";
+  return "evening";
 }
 
-/**
- * Displays a random hero greeting per request inside a Suspense boundary
- * -> to remain compatible with Next.js Cache Components pre-rendering.
- */
+// No-op subscription since they only need the device clock on mount
+const emptySubscribe = () => () => {};
+
 export function HeroGreeting() {
+  const timeOfDay = useSyncExternalStore(
+    emptySubscribe,
+    getTimeOfDay, // Runs on the client (reads device time)
+    () => null    // Runs on the server (avoids hydration mismatch)
+  );
 
   return (
-  <h1 className="min-h-[2.2em] max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl xl:text-7xl">
-    <Suspense fallback={HERO_GREETINGS[0]}>
-      <RandomGreetingText />
-    </Suspense>
-  </h1>
-);
+    <h1 className="min-h-[2.2em] max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl xl:text-7xl">
+      {timeOfDay ? (
+        <SplitTextReveal text={TIME_GREETINGS[timeOfDay]} delay={0.05} />
+      ) : (
+        <span className="opacity-0">Good afternoon.</span>
+      )}
+    </h1>
+  );
 }
