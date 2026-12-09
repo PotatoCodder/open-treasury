@@ -1,5 +1,5 @@
 "use client";
-
+{/* Motion animation */}
 import { motion, type Variants } from "motion/react";
 
 interface SplitTextRevealProps {
