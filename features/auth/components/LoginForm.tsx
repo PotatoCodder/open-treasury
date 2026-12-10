@@ -64,12 +64,12 @@ export function LoginForm() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="flex w-full max-w-md flex-col gap-5"
+      className="flex w-full max-w-md flex-col gap-4 sm:gap-5"
       onSubmit={handleSubmit}
     >
       {/* Header */}
-      <div className="flex flex-col gap-2">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Log in
         </h2>
         <p className="text-sm text-slate-500">
@@ -85,14 +85,20 @@ export function LoginForm() {
         >
           Email address
         </label>
+        {/* text-base on mobile prevents iOS Safari auto-zoom on focus */}
         <input
           id="email"
           name="email"
           type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           placeholder="useremail@email.com"
           onChange={() => clearFieldError("email")}
           aria-invalid={Boolean(errors.email)}
-          className={`rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+          className={`min-h-11 rounded-lg border bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 sm:min-h-0 sm:text-sm ${
             errors.email
               ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
               : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
@@ -119,10 +125,11 @@ export function LoginForm() {
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
             placeholder="Enter your password"
             onChange={() => clearFieldError("password")}
             aria-invalid={Boolean(errors.password)}
-            className={`w-full rounded-lg border bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+            className={`min-h-11 w-full rounded-lg border bg-white py-2.5 pr-11 pl-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 sm:min-h-0 sm:text-sm ${
               errors.password
                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                 : "border-slate-300 focus:border-blue-600 focus:ring-blue-600/20"
@@ -132,7 +139,7 @@ export function LoginForm() {
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -149,10 +156,10 @@ export function LoginForm() {
           </p>
         )}
 
-        <div className="mt-1 flex justify-end">
+        <div className="mt-0.5 flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-blue-600 hover:underline"
+            className="inline-flex min-h-9 items-center text-sm font-medium text-blue-600 hover:underline sm:min-h-0"
           >
             Forgot password?
           </Link>
@@ -162,7 +169,7 @@ export function LoginForm() {
       {/* Primary Log in button */}
       <button
         type="submit"
-        className="w-full rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-semibold text-white transition hover:bg-[#235a94] focus:outline-none focus:ring-2 focus:ring-blue-600/40"
+        className="min-h-11 w-full rounded-lg bg-[#2b6cb0] py-3 text-sm font-semibold text-white transition hover:bg-[#235a94] focus:outline-none focus:ring-2 focus:ring-blue-600/40 active:scale-[0.99] sm:min-h-0 sm:py-2.5"
       >
         Log in
       </button>
@@ -180,7 +187,7 @@ export function LoginForm() {
       <button
         type="button"
         onClick={() => console.log("Google sign-in clicked")}
-        className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50"
+        className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-3 text-sm font-medium text-slate-800 transition hover:bg-slate-50 active:scale-[0.99] sm:min-h-0 sm:py-2.5"
       >
         <GoogleIcon className="h-5 w-5" />
         <span>Continue with Google</span>
@@ -191,7 +198,7 @@ export function LoginForm() {
         Don&apos;t have an account?{" "}
         <Link
           href="/signup"
-          className="font-semibold text-blue-600 hover:underline"
+          className="inline-flex min-h-9 items-center font-semibold text-blue-600 hover:underline sm:min-h-0"
         >
           Sign up
         </Link>
