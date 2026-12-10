@@ -6,6 +6,9 @@ import { SplitTextReveal } from "@/components/ui/SplitTextReveal";
 
 import { TIME_GREETINGS, type TimeOfDay } from "../constants/greetings";
 
+/**
+ * Maps the current local hour to a `TimeOfDay` bucket (`morning`, `afternoon`, or `evening`).
+ */
 function getTimeOfDay(): TimeOfDay {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return "morning";
@@ -13,7 +16,9 @@ function getTimeOfDay(): TimeOfDay {
   return "evening";
 }
 
-// No-op subscription since we only need the client's local clock on mount
+/**
+ * No-op subscription for `useSyncExternalStore` since we only need the client's local clock on mount.
+ */
 const emptySubscribe = () => () => {};
 
 /**
@@ -29,7 +34,7 @@ export function HeroGreeting() {
   );
 
   return (
-    <h1 className="min-h-[2.2em] max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl xl:text-7xl">
+    <h1 className="min-h-[1.2em] max-w-2xl text-3xl font-bold leading-[1.08] tracking-tight text-white sm:min-h-[2.2em] sm:text-5xl md:text-6xl xl:text-7xl">
       {timeOfDay ? (
         <SplitTextReveal text={TIME_GREETINGS[timeOfDay]} delay={0.05} />
       ) : (

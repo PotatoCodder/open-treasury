@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  */
 export default function ForgotPasswordPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#111B2E] p-6">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#111B2E] px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6">
       <FullScreenBlockchainBg />
 
       {/* Elevate form card above the absolute-positioned background SVG */}
