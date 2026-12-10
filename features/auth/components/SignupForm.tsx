@@ -172,11 +172,11 @@ export function SignupForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-5"
+            className="flex flex-col gap-4 sm:gap-5"
           >
             {/* Header */}
-            <div className="flex flex-col gap-2">
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+            <div className="flex flex-col gap-1.5 sm:gap-2">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 Sign Up
               </h2>
               <p className="text-sm text-slate-500">
@@ -188,7 +188,7 @@ export function SignupForm() {
             <button
               type="button"
               onClick={() => console.log("Google sign-in clicked")}
-              className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 active:scale-[0.99]"
+              className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-3 text-sm font-medium text-slate-800 transition hover:bg-slate-50 active:scale-[0.99] sm:min-h-0 sm:py-2.5"
             >
               <GoogleIcon className="h-5 w-5" />
               <span>Continue with Google</span>
@@ -207,7 +207,7 @@ export function SignupForm() {
             <button
               type="button"
               onClick={() => goToStep(1)}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#22568c] active:scale-[0.99]"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2b6cb0] py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#22568c] active:scale-[0.99] sm:min-h-0 sm:py-2.5"
             >
               <span>Sign up manually</span>
               <ArrowRight className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function SignupForm() {
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-blue-600 hover:underline"
+                className="inline-flex min-h-9 items-center font-semibold text-blue-600 hover:underline sm:min-h-0"
               >
                 Sign in
               </Link>
@@ -232,7 +232,7 @@ export function SignupForm() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50"
+            className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 sm:p-6"
           >
             {/* Top Progress Indicator (Visible on Steps 1-4) */}
             {step < 5 && (
@@ -301,13 +301,18 @@ export function SignupForm() {
                           <input
                             id="email"
                             type="email"
+                            inputMode="email"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
                             autoFocus
                             placeholder="you@example.com"
                             value={formData.email}
                             onChange={(e) =>
                               updateField("email", e.target.value)
                             }
-                            className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                            className={`min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-base text-slate-900 outline-none transition focus:ring-2 sm:min-h-0 sm:text-sm ${
                               error
                                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                                 : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
@@ -347,13 +352,14 @@ export function SignupForm() {
                             <input
                               id="password"
                               type={showPassword ? "text" : "password"}
+                              autoComplete="new-password"
                               autoFocus
                               placeholder="••••••••"
                               value={formData.password}
                               onChange={(e) =>
                                 updateField("password", e.target.value)
                               }
-                              className={`w-full rounded-lg border py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                              className={`min-h-11 w-full rounded-lg border py-2.5 pl-3.5 pr-11 text-base text-slate-900 outline-none transition focus:ring-2 sm:min-h-0 sm:text-sm ${
                                 error
                                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                                   : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
@@ -365,7 +371,7 @@ export function SignupForm() {
                               aria-label={
                                 showPassword ? "Hide password" : "Show password"
                               }
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-600"
                             >
                               {showPassword ? (
                                 <EyeOff className="h-4 w-4" />
@@ -388,12 +394,13 @@ export function SignupForm() {
                             <input
                               id="confirmPassword"
                               type={showConfirmPassword ? "text" : "password"}
+                              autoComplete="new-password"
                               placeholder="••••••••"
                               value={formData.confirmPassword}
                               onChange={(e) =>
                                 updateField("confirmPassword", e.target.value)
                               }
-                              className={`w-full rounded-lg border py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                              className={`min-h-11 w-full rounded-lg border py-2.5 pl-3.5 pr-11 text-base text-slate-900 outline-none transition focus:ring-2 sm:min-h-0 sm:text-sm ${
                                 error
                                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                                   : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
@@ -409,7 +416,7 @@ export function SignupForm() {
                                   ? "Hide confirm password"
                                   : "Show confirm password"
                               }
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-600"
                             >
                               {showConfirmPassword ? (
                                 <EyeOff className="h-4 w-4" />
@@ -449,13 +456,14 @@ export function SignupForm() {
                           <input
                             id="phone"
                             type="tel"
+                            autoComplete="tel"
                             autoFocus
                             placeholder="+63 900 000 0000"
                             value={formData.phone}
                             onChange={(e) =>
                               updateField("phone", e.target.value)
                             }
-                            className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-2 ${
+                            className={`min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-base text-slate-900 outline-none transition focus:ring-2 sm:min-h-0 sm:text-sm ${
                               error
                                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                                 : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
@@ -500,7 +508,7 @@ export function SignupForm() {
                                   console.log("Resent code to", formData.phone);
                                 })
                               }
-                              className="text-xs font-medium text-[#2b6cb0] hover:underline"
+                              className="inline-flex min-h-9 items-center text-xs font-medium text-[#2b6cb0] hover:underline sm:min-h-0"
                             >
                               Resend code
                             </button>
@@ -509,6 +517,7 @@ export function SignupForm() {
                             id="code"
                             type="text"
                             inputMode="numeric"
+                            autoComplete="one-time-code"
                             maxLength={6}
                             autoFocus
                             placeholder="123456"
@@ -519,7 +528,7 @@ export function SignupForm() {
                                 e.target.value.replace(/\D/g, "")
                               )
                             }
-                            className={`w-full rounded-lg border px-3.5 py-2.5 text-center text-lg font-semibold tracking-[0.35em] text-slate-900 outline-none transition focus:ring-2 ${
+                            className={`min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-center text-lg font-semibold tracking-[0.25em] text-slate-900 outline-none transition focus:ring-2 sm:min-h-0 sm:tracking-[0.35em] ${
                               error
                                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                                 : "border-slate-300 focus:border-[#2b6cb0] focus:ring-[#2b6cb0]/20"
@@ -566,7 +575,7 @@ export function SignupForm() {
 
                         <Link
                           href="/dashboard"
-                          className="mt-6 flex w-full items-center justify-center rounded-lg bg-[#2b6cb0] py-2.5 text-sm font-medium text-white transition hover:bg-[#22568c]"
+                          className="mt-6 flex min-h-11 w-full items-center justify-center rounded-lg bg-[#2b6cb0] py-3 text-sm font-medium text-white transition hover:bg-[#22568c] sm:min-h-0 sm:py-2.5"
                         >
                           Continue to Dashboard
                         </Link>
@@ -591,7 +600,7 @@ export function SignupForm() {
                         <button
                           type="button"
                           onClick={handlePrevious}
-                          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+                          className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] sm:min-h-0 sm:py-2.5"
                         >
                           <ArrowLeft className="h-4 w-4" />
                           <span>Previous</span>
@@ -599,7 +608,7 @@ export function SignupForm() {
 
                         <button
                           type="submit"
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2b6cb0] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#22568c] active:scale-[0.98]"
+                          className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2b6cb0] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#22568c] active:scale-[0.98] sm:min-h-0 sm:py-2.5"
                         >
                           <span>
                             {step === 3
