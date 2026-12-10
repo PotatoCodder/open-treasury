@@ -34,7 +34,7 @@ export function HeroGreeting() {
   );
 
   return (
-    <h1 className="min-h-[2.2em] max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl xl:text-7xl">
+    <h1 className="min-h-[1.2em] max-w-2xl text-3xl font-bold leading-[1.08] tracking-tight text-white sm:min-h-[2.2em] sm:text-5xl md:text-6xl xl:text-7xl">
       {timeOfDay ? (
         <SplitTextReveal text={TIME_GREETINGS[timeOfDay]} delay={0.05} />
       ) : (
