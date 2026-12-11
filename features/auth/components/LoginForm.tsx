@@ -176,11 +176,11 @@ export function LoginForm() {
 
       {/* Divider */}
       <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-slate-200" />
-        <span className="mx-4 flex-shrink text-xs text-slate-500">
+        <div className="grow border-t border-slate-200" />
+        <span className="mx-4 shrink text-xs text-slate-500">
           or continue with Google
         </span>
-        <div className="flex-grow border-t border-slate-200" />
+        <div className="grow border-t border-slate-200" />
       </div>
 
       {/* Google OAuth button */}
