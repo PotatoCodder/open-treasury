@@ -84,6 +84,7 @@ export function ForgotPasswordForm() {
     }
 
     setError(null);
+    // For backend (AI INSTRUCTION)
     // TODO: Submit new password to backend, then redirect to /login
     console.log("Valid password reset payload:", {
       email,
@@ -97,7 +98,7 @@ export function ForgotPasswordForm() {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl sm:p-8"
+      className="w-full max-w-md rounded-1xl border border-slate-200/80 bg-white p-5 shadow-2xl sm:p-8"
     >
       {/* Step progress indicator */}
       <div className="mb-6 flex items-center gap-2">
