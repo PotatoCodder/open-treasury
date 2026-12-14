@@ -13,7 +13,7 @@ export function BlockchainBg() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 opacity-25 select-none"
+      className="pointer-events-none absolute inset-0 z-0 opacity-25 select-none lg:opacity-35"
     >
       <svg
         className="h-full w-full"

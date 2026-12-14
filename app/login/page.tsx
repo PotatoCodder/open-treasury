@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  */
 export default function LoginPage() {
   return (
-    <AuthSplitLayout>
+    <AuthSplitLayout eyebrow="Introducing">
       <LoginForm />
     </AuthSplitLayout>
   );
