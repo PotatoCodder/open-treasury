@@ -86,6 +86,7 @@ export function ForgotPasswordForm() {
     setError(null);
     // For backend (AI INSTRUCTION)
     // TODO: Submit new password to backend, then redirect to /login
+    // SECURITY TODO: Remove before production — avoid logging plaintext OTP and new password to the browser console
     console.log("Valid password reset payload:", {
       email,
       otp,

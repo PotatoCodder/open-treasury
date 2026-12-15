@@ -55,6 +55,7 @@ export function LoginForm() {
 
     setErrors({});
     // TODO: Wire up actual login API / Server Action with `result.data`
+    // SECURITY TODO: Remove before production — avoid logging plaintext passwords to the browser console
     console.log("Valid login payload:", result.data);
   }
 

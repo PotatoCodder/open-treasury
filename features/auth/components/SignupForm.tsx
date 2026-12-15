@@ -137,6 +137,7 @@ export function SignupForm() {
         return;
       }
       simulateAsyncAction(() => {
+        // SECURITY TODO: Remove before production — avoid logging plaintext passwords, phone, and OTP to the browser console
         console.log("Account created:", formData);
         goToStep(5);
       });
