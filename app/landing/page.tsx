@@ -9,8 +9,9 @@ export const metadata: Metadata = {
 };
 
 
-{/*landing page route (/landing). */}
-
+/**
+ * Landing page route (/landing).
+ */
 export default function LandingPage() {
   return <LandingPageView />;
 }
