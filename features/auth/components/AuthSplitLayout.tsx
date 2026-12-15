@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
+import { BlockchainBg } from "@/components/ui/BlockchainBg";
 import { SplitTextReveal } from "@/components/ui/SplitTextReveal";
-
-import { BlockchainBg } from "./BlockchainBg";
 
 interface AuthSplitLayoutProps {
   children: ReactNode;
@@ -33,11 +32,11 @@ export function AuthSplitLayout({
 
         <div className="relative z-10 flex flex-col gap-1.5 lg:my-auto lg:gap-3">
           {eyebrow && (
-            <p className="hidden font-medium tracking-wide text-slate-300 lg:block lg:text-xl xl:text-2xl">
+            <p className="hidden font-medium tracking-wide text-white/80 lg:block lg:text-xl xl:text-2xl">
               <SplitTextReveal text={eyebrow} />
             </p>
           )}
-          <h1 className="text-2xl font-bold tracking-tight text-sky-400 sm:text-3xl lg:text-6xl xl:text-7xl">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-6xl xl:text-7xl">
             <SplitTextReveal text="OpenTreasury" delay={0.08} />
           </h1>
         </div>

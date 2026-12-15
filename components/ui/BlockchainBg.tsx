@@ -1,11 +1,16 @@
 import styles from "./BlockchainBg.module.css";
 
+interface BlockchainBgProps {
+  /** Optional class override for positioning or opacity adjustments. */
+  className?: string;
+}
+
 /**
- * Ephemeral three-cluster SVG blockchain background animation for the auth hero panel.
+ * Ephemeral three-cluster SVG blockchain background animation.
  * Uses `pathLength={100}` so CSS `stroke-dasharray: 100` animates every link uniformly
- * regardless of segment length, and spaces clusters outside the greeting area.
+ * regardless of segment length, and spaces clusters outside focal text areas.
  */
-export function BlockchainBg() {
+export function BlockchainBg({ className = "" }: BlockchainBgProps) {
   const nodeColors =
     "fill-[#111B2E] stroke-sky-400 dark:fill-[#0c1322] dark:stroke-sky-400";
   const linkColors = "stroke-indigo-400 dark:stroke-indigo-400";
@@ -13,7 +18,7 @@ export function BlockchainBg() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 opacity-25 select-none lg:opacity-35"
+      className={`pointer-events-none absolute inset-0 z-0 opacity-25 select-none lg:opacity-35 ${className}`}
     >
       <svg
         className="h-full w-full"
