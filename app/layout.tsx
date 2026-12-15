@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import { ScrollNormalizer } from "@/components/layout/ScrollNormalizer";
 import { fontVariables } from "@/font";
 
 import "./globals.css";
@@ -19,7 +20,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <ScrollNormalizer />
+        {children}
+      </body>
     </html>
   );
 }

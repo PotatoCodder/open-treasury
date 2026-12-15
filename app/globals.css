@@ -23,6 +23,11 @@
 }
 
 @layer base {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);
