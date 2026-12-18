@@ -10,4 +10,5 @@ External libraries installed in this project and their current implementation st
 | `@tanstack/react-query` | `5.108.6` | Server state & data fetching | Implemented |
 | `@reduxjs/toolkit` | `2.16.0` | Global client state management | **Unimplemented** |
 | `react-redux` | `9.3.1` | React bindings for Redux | **Unimplemented** |
+| `motion` | `15.0.2` | UI animations & transitions | Implemented |
 | `tailwindcss` | `4.3.3` | Utility-first CSS styling | Implemented |
