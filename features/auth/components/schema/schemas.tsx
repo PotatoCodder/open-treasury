@@ -7,11 +7,13 @@ export const loginSchema = z.object({
   email: z
     .string()
     .min(1, "Email address is required")
+    .max(254, "Email address is too long")
     .email("Please enter a valid email address"),
   password: z
     .string()
     .min(1, "Password is required")
-    .min(8, "Password must be at least 8 characters"),
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password must be at most 128 characters"),
 });
 
 // Signup Step 1: Email
@@ -19,6 +21,7 @@ export const signupEmailSchema = z.object({
   email: z
     .string()
     .min(1, "Email address is required")
+    .max(254, "Email address is too long")
     .email("Please enter a valid email address"),
 });
 
@@ -28,9 +31,13 @@ export const signupPasswordSchema = z
     password: z
       .string()
       .min(8, "Password must be at least 8 characters long")
+      .max(128, "Password must be at most 128 characters")
       .regex(/[A-Z]/, "Must include at least one uppercase letter")
       .regex(/[0-9]/, "Must include at least one number"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    confirmPassword: z
+      .string()
+      .min(1, "Please confirm your password")
+      .max(128, "Password must be at most 128 characters"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -41,6 +48,7 @@ export const signupPasswordSchema = z
 export const signupPhoneSchema = z.object({
   phone: z
     .string()
+    .max(20, "Phone number is too long")
     .refine(
       (val) => val.replace(/\D/g, "").length >= 10,
       "Please enter a valid phone number (at least 10 digits)"
