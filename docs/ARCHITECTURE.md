@@ -12,11 +12,13 @@ Open Treasury uses a **Feature-Based Modular Monolith** architecture built on Ne
 
 ```text
 open-treasury/
-├── app/                  # Next.js App Router pages and layouts
+├── app/                  # Next.js App Router pages, layouts, and versioned APIs
+│   └── api/
+│       └── v1/           # Versioned REST endpoints (/api/v1/auth/*, /api/v1/health)
 ├── features/             # Domain modules (modular monolith)
 │   ├── auth/
 │   │   ├── api/          # Auth API calls
-│   │   ├── components/   # Auth UI components
+│   │   ├── components/   # Auth UI components & Zod schemas
 │   │   ├── types/        # Auth TypeScript interfaces
 │   │   └── index.ts      # Public feature exports
 │   └── users/
@@ -28,7 +30,9 @@ open-treasury/
 │   ├── ui/               # Reusable UI primitives (Button, Input, etc.)
 │   └── layout/           # App-wide layout shells
 ├── providers/            # Global React context & state providers
-├── lib/                  # Shared utilities and client configurations
+├── lib/                  # Shared utilities and client/server configurations
+│   ├── api/              # API response envelopes, Zod validation, rate limiting
+│   └── security/         # jose JWTs, scrypt password hashing, cookies, headers
 ├── assets/               # Static assets (images, icons)
-└── docs/                 # Project documentation
+└── docs/                 # Project documentation & security plan
 ```

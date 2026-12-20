@@ -7,7 +7,16 @@ export { LoginForm } from "./components/LoginForm";
 export { SignupForm } from "./components/SignupForm";
 
 // 2. Authentication API
-export { loginWithCredentials } from "./api/authApi";
+export {
+  loginWithCredentials,
+  logoutUser,
+  resetPassword,
+  signupUser,
+} from "./api/authApi";
 
-// 3. Auth Session
-export type { AuthCredentials, AuthSession } from "./types/auth.types";
+// 3. Auth Session & Types
+export type {
+  AuthCredentials,
+  AuthSession,
+  AuthUser,
+} from "./types/auth.types";

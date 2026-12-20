@@ -8,3 +8,9 @@ export interface AuthSession {
   email: string;
   accessToken: string;
 }
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  phone?: string;
+}
