@@ -11,6 +11,7 @@ External libraries installed in this project and their current implementation st
 | `@reduxjs/toolkit` | `2.16.0` | Global client state management | **Unimplemented** |
 | `react-redux` | `9.3.1` | React bindings for Redux | **Unimplemented** |
 | `motion` | `15.0.2` | UI animations & transitions | Implemented |
+| `gsap` / `@gsap/react` | `3.15.1` / `2.1.2` | Scroll-triggered landing animations | Implemented |
 | `zod` | `4.6.7` | Schema validation (forms & API) | Implemented |
 | `jose` | `6.3.1` | JWT signing & verification | Implemented |
 | `tailwindcss` | `4.3.3` | Utility-first CSS styling | Implemented |
