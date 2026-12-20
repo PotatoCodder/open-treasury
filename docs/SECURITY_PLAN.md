@@ -35,3 +35,17 @@ This document outlines the security controls currently implemented in Open Treas
 - Add **Origin / Host header verification** on state-changing routes (`POST`, `PUT`, `PATCH`, `DELETE`) or a double-submit CSRF token for cross-origin protection.
 - Configure **Content Security Policy (CSP)** and HSTS headers in `next.config.ts` or `proxy.ts`.
 - Emit structured **security audit logs** (login success/failure, signup, password reset, token revocation) with request IDs and redacted PII.
+
+---
+
+## 3. Web3 & Blockchain Transparency Security
+
+Because OpenTreasury anchors public financial transparency on the blockchain and connects directly to user Web3 wallets, the following controls apply:
+
+| Control | Implementation / Plan | Location |
+| :--- | :--- | :--- |
+| **Non-Custodial Connection** | Read-safe wallet connection (`eth_requestAccounts` / `solana.connect`); OpenTreasury never requests or stores private keys or seed phrases | `features/web3/context/Web3Provider.tsx` |
+| **Provider Isolation (EIP-6963)** | Uses EIP-6963 provider discovery so multiple extensions (e.g., MetaMask + Phantom) do not hijack `window.ethereum` | `features/web3/lib/walletDiscovery.ts` |
+| **External Link Isolation** | All wallet install links and block explorer links open with `noopener,noreferrer` | `features/web3/components/*` |
+| **Wallet-Based Auth (Roadmap)** | Implement Sign-In with Ethereum (SIWE / EIP-4361) and Sign-In with Solana (SIWS) with server-issued one-time nonces and domain binding before allowing wallet-authenticated write actions | Planned (`/api/v1/auth/web3/*`) |
+| **On-Chain Integrity (Roadmap)** | Verify contract addresses, chain IDs, and cryptographic proof hashes client-side and server-side before displaying verified transparency badges | Planned (`features/web3/`) |
