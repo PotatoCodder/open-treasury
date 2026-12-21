@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
+import { WalletConnectButton } from "@/features/web3";
+
 import { LANDING_NAV_ITEMS } from "../data/placeholderContent";
 
 /**
@@ -59,8 +61,9 @@ export function LandingHeader() {
           ))}
         </nav>
 
-        {/* Desktop auth actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        {/* Desktop wallet & auth actions */}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <WalletConnectButton variant="desktop" />
           <Link
             href="/login"
             className="rounded-lg px-3.5 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
@@ -108,6 +111,10 @@ export function LandingHeader() {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-white/10 pt-4">
+            <WalletConnectButton
+              variant="mobile"
+              onAction={() => setMobileMenuOpen(false)}
+            />
             <Link
               href="/login"
               onClick={() => setMobileMenuOpen(false)}
