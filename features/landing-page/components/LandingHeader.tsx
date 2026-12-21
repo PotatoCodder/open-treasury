@@ -43,9 +43,6 @@ export function LandingHeader() {
           <span className="text-lg font-bold tracking-tight text-white sm:text-xl">
             OpenTreasury
           </span>
-          <span className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-white/75 uppercase">
-            Prototype
-          </span>
         </Link>
 
         {/* Desktop navigation */}
