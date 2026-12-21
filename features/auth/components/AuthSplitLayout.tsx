@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 import { BlockchainBg } from "@/components/ui/BlockchainBg";
 import { SplitTextReveal } from "@/components/ui/SplitTextReveal";
@@ -44,7 +46,16 @@ export function AuthSplitLayout({
         <div className="relative z-10 hidden lg:block" />
       </section>
 
-      <main className="flex flex-1 items-start justify-center bg-neutral-50 px-5 pt-7 pb-[max(2rem,env(safe-area-inset-bottom))] text-neutral-950 dark:bg-[#0a0a0a] dark:text-neutral-50 sm:items-center sm:p-12">
+      <main className="relative flex flex-1 flex-col items-center justify-start bg-neutral-50 px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-neutral-950 dark:bg-[#0a0a0a] dark:text-neutral-50 sm:justify-center sm:p-12">
+        <div className="mb-5 flex w-full max-w-sm justify-end lg:absolute lg:top-8 lg:right-8 lg:mb-0 lg:w-auto lg:max-w-none">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Go back?</span>
+          </Link>
+        </div>
         <div className="w-full max-w-sm">{children}</div>
       </main>
     </div>

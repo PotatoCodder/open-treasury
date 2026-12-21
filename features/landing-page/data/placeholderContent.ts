@@ -18,7 +18,6 @@ export const LANDING_NAV_ITEMS: NavItem[] = [
 ];
 
 export const HERO_CONTENT = {
-  badge: "Prototype Preview",
   headline: "Placeholder headline for OpenTreasury public ledger infrastructure.",
   subheadline:
     "Placeholder supporting statement explaining how OpenTreasury brings verifiable clarity, structured approvals, and real-time reporting into one unified workspace.",
@@ -110,8 +109,7 @@ export const CLOSING_CTA_CONTENT = {
   headline: "Placeholder closing statement inviting visitors to explore OpenTreasury.",
   description:
     "Placeholder sentence summarizing next steps for creating an account or signing in to the prototype workspace.",
-  primaryCta: { label: "Create an account", href: "/signup" },
-  secondaryCta: { label: "Sign in", href: "/login" },
+  ascendLabel: "Ascend to the top?",
 } as const;
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
