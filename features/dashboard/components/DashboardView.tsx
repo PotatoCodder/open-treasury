@@ -1,6 +1,12 @@
+"use client";
+
+import { useState } from "react";
+
+import type { DashboardSectionId } from "../types/dashboard.types";
 import { CefiInsightsPanel } from "./CefiInsightsPanel";
 import { ContributionAnalytics } from "./ContributionAnalytics";
 import { DashboardShell } from "./DashboardShell";
+import { ImportantNotifications } from "./ImportantNotifications";
 import { UserContributionsTable } from "./UserContributionsTable";
 
 /**
@@ -9,8 +15,22 @@ import { UserContributionsTable } from "./UserContributionsTable";
  * and a full-width user contributions table underneath.
  */
 export function DashboardView() {
+  const [activeSection, setActiveSection] =
+    useState<DashboardSectionId | null>(null);
+
+  function handleSelectSection(sectionId: DashboardSectionId) {
+    setActiveSection(sectionId);
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
   return (
-    <DashboardShell>
+    <DashboardShell
+      activeSection={activeSection}
+      onSelectSection={handleSelectSection}
+    >
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-3 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end">
@@ -26,19 +46,30 @@ export function DashboardView() {
               and review centralized finance safeguards.
             </p>
           </div>
-          <span className="inline-flex w-fit items-center rounded-lg border border-neutral-200 bg-white px-3 py-1.5 font-mono text-xs font-medium text-neutral-700 shadow-2xs">
-            Sample Mock Data · PHP (₱)
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ImportantNotifications
+              onSelectCefi={() => handleSelectSection("cefi-insights")}
+            />
+            <span className="inline-flex w-fit items-center rounded-lg border border-neutral-200 bg-white px-3 py-1.5 font-mono text-xs font-medium text-neutral-700 shadow-2xs">
+              Sample Mock Data · PHP (₱)
+            </span>
+          </div>
         </div>
 
         {/* Asymmetric Bento Grid: Left 2x2 Analytics + Right Tall CeFi Panel */}
         <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[1.65fr_1fr]">
-          <ContributionAnalytics />
-          <CefiInsightsPanel />
+          <ContributionAnalytics
+            isHighlighted={activeSection === "analytics"}
+          />
+          <CefiInsightsPanel
+            isHighlighted={activeSection === "cefi-insights"}
+          />
         </div>
 
         {/* Full-Width User Contributions Ledger */}
-        <UserContributionsTable />
+        <UserContributionsTable
+          isHighlighted={activeSection === "contributions"}
+        />
       </div>
     </DashboardShell>
   );
