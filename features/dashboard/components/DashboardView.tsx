@@ -1,0 +1,45 @@
+import { CefiInsightsPanel } from "./CefiInsightsPanel";
+import { ContributionAnalytics } from "./ContributionAnalytics";
+import { DashboardShell } from "./DashboardShell";
+import { UserContributionsTable } from "./UserContributionsTable";
+
+/**
+ * Main white-primary dashboard composition using a left sidebar,
+ * a 2x2 analytics bento grid paired with a tall right-hand CeFi panel,
+ * and a full-width user contributions table underneath.
+ */
+export function DashboardView() {
+  return (
+    <DashboardShell>
+      <div className="space-y-6">
+        {/* Page Header */}
+        <div className="flex flex-col justify-between gap-3 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs font-medium tracking-wider text-neutral-500 uppercase">
+              Treasury Overview
+            </p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+              Contributions &amp; CeFi Governance
+            </h1>
+            <p className="mt-1 text-sm text-neutral-600">
+              Track member contributions in PHP, monitor channel distribution,
+              and review centralized finance safeguards.
+            </p>
+          </div>
+          <span className="inline-flex w-fit items-center rounded-lg border border-neutral-200 bg-white px-3 py-1.5 font-mono text-xs font-medium text-neutral-700 shadow-2xs">
+            Sample Mock Data · PHP (₱)
+          </span>
+        </div>
+
+        {/* Asymmetric Bento Grid: Left 2x2 Analytics + Right Tall CeFi Panel */}
+        <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[1.65fr_1fr]">
+          <ContributionAnalytics />
+          <CefiInsightsPanel />
+        </div>
+
+        {/* Full-Width User Contributions Ledger */}
+        <UserContributionsTable />
+      </div>
+    </DashboardShell>
+  );
+}
