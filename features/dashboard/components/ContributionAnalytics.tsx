@@ -13,12 +13,19 @@ import type { TimeframeKey } from "../types/dashboard.types";
 
 const TIMEFRAMES: TimeframeKey[] = ["7D", "30D", "90D", "ALL"];
 
+interface ContributionAnalyticsProps {
+  /** Thickens the card borders when selected from the sidebar menu. */
+  isHighlighted?: boolean;
+}
+
 /**
  * 2x2 white-surface analytics bento grid:
  * Row 1: Total Treasury Pool (+ reserve status) & Active Contributors (+ avg contribution)
  * Row 2: Interactive User Contribution Volume chart & Channel Distribution breakdown
  */
-export function ContributionAnalytics() {
+export function ContributionAnalytics({
+  isHighlighted = false,
+}: ContributionAnalyticsProps) {
   const [timeframe, setTimeframe] = useState<TimeframeKey>("7D");
   const points = CONTRIBUTION_TRENDS[timeframe];
   const maxAmount = Math.max(...points.map((p) => p.amount), 1);
@@ -27,10 +34,16 @@ export function ContributionAnalytics() {
   const [totalPool, activeContributors, avgContribution, reserveCoverage] =
     DASHBOARD_KPIS;
 
+  const cardHighlightClass = isHighlighted
+    ? "border-[#111B2E] ring-2 ring-[#111B2E]"
+    : "border-neutral-200 hover:border-neutral-300";
+
   return (
     <div id="analytics" className="scroll-mt-20 grid grid-cols-1 gap-5 md:grid-cols-2">
       {/* Box 1 (Top-Left): Total Treasury Pool + Reserve Coverage */}
-      <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-colors hover:border-neutral-300 sm:p-6">
+      <div
+        className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 sm:p-6 ${cardHighlightClass}`}
+      >
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
             {totalPool.label}
@@ -66,7 +79,9 @@ export function ContributionAnalytics() {
       </div>
 
       {/* Box 2 (Top-Right): Active Contributors + Average Contribution */}
-      <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-colors hover:border-neutral-300 sm:p-6">
+      <div
+        className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 sm:p-6 ${cardHighlightClass}`}
+      >
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
             {activeContributors.label}
@@ -96,7 +111,9 @@ export function ContributionAnalytics() {
       </div>
 
       {/* Box 3 (Bottom-Left): User Contribution Volume Bar Chart */}
-      <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6">
+      <div
+        className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 sm:p-6 ${cardHighlightClass}`}
+      >
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-100 pb-4">
           <div>
             <h2 className="text-sm font-semibold text-neutral-950 sm:text-base">
@@ -124,8 +141,8 @@ export function ContributionAnalytics() {
                   onClick={() => setTimeframe(key)}
                   className={`rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors ${
                     active
-                      ? "bg-neutral-950 text-white"
-                      : "text-neutral-600 hover:text-neutral-950"
+                      ? "bg-[#111B2E] text-white"
+                      : "text-neutral-600 hover:text-[#111B2E]"
                   }`}
                 >
                   {key}
@@ -149,9 +166,9 @@ export function ContributionAnalytics() {
                 <div className="relative flex w-full flex-1 items-end justify-center">
                   <div
                     style={{ height: `${heightPercent}%` }}
-                    className="w-full max-w-9 rounded-t-md bg-neutral-900 transition-all duration-300 group-hover:bg-neutral-700"
+                    className="w-full max-w-9 rounded-t-md bg-[#111B2E] transition-all duration-300 group-hover:bg-[#1e3256]"
                   />
-                  <span className="pointer-events-none absolute -top-7 hidden rounded-md bg-neutral-950 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-white shadow-sm group-hover:block">
+                  <span className="pointer-events-none absolute -top-7 hidden rounded-md bg-[#111B2E] px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-white shadow-sm group-hover:block">
                     {formatPhp(point.amount)}
                   </span>
                 </div>
@@ -170,7 +187,9 @@ export function ContributionAnalytics() {
       </div>
 
       {/* Box 4 (Bottom-Right): Channel Distribution */}
-      <div className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6">
+      <div
+        className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 sm:p-6 ${cardHighlightClass}`}
+      >
         <div className="border-b border-neutral-100 pb-4">
           <h2 className="text-sm font-semibold text-neutral-950 sm:text-base">
             Channel Distribution
@@ -195,7 +214,7 @@ export function ContributionAnalytics() {
               <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
                 <div
                   style={{ width: `${item.percentage}%` }}
-                  className="h-full rounded-full bg-neutral-900"
+                  className="h-full rounded-full bg-[#111B2E]"
                 />
               </div>
               <p className="text-[11px] text-neutral-500">

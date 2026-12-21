@@ -21,15 +21,26 @@ const PRIORITY_STYLES: Record<
   },
 };
 
+interface CefiInsightsPanelProps {
+  /** Thickens the panel border when selected from the sidebar menu. */
+  isHighlighted?: boolean;
+}
+
 /**
  * Right-column tall panel displaying centralized finance (CeFi) governance,
  * solvency, and risk recommendations alongside the 2x2 analytics bento grid.
  */
-export function CefiInsightsPanel() {
+export function CefiInsightsPanel({
+  isHighlighted = false,
+}: CefiInsightsPanelProps) {
   return (
     <section
       id="cefi-insights"
-      className="scroll-mt-20 flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6"
+      className={`scroll-mt-20 flex h-full flex-col rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 sm:p-6 ${
+        isHighlighted
+          ? "border-[#111B2E] ring-2 ring-[#111B2E]"
+          : "border-neutral-200"
+      }`}
     >
       <div className="border-b border-neutral-100 pb-4">
         <p className="font-mono text-[11px] font-medium tracking-wider text-neutral-500 uppercase">

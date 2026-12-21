@@ -1,5 +1,7 @@
 export type TimeframeKey = "7D" | "30D" | "90D" | "ALL";
 
+export type DashboardSectionId = "analytics" | "contributions" | "cefi-insights";
+
 export type ContributionStatus = "Verified" | "Pending" | "Flagged";
 
 export type ContributionChannel = "Bank Transfer" | "GCash / E-Wallet" | "Maya" | "Treasury Direct";

@@ -4,7 +4,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   BarChart3,
-  Landmark,
   LogOut,
   Menu,
   ShieldCheck,
@@ -14,21 +13,44 @@ import {
 
 import { logoutUser } from "@/features/auth";
 
+import type { DashboardSectionId } from "../types/dashboard.types";
+
 interface DashboardShellProps {
   children: ReactNode;
+  activeSection?: DashboardSectionId | null;
+  onSelectSection?: (section: DashboardSectionId) => void;
 }
 
-const NAV_LINKS = [
-  { label: "Analytics", href: "#analytics", icon: BarChart3 },
-  { label: "Contributions", href: "#contributions", icon: Users },
-  { label: "CeFi Controls", href: "#cefi-insights", icon: ShieldCheck },
+const NAV_LINKS: {
+  id: DashboardSectionId;
+  label: string;
+  href: string;
+  icon: typeof BarChart3;
+}[] = [
+  { id: "analytics", label: "Analytics", href: "#analytics", icon: BarChart3 },
+  {
+    id: "contributions",
+    label: "Contributions",
+    href: "#contributions",
+    icon: Users,
+  },
+  {
+    id: "cefi-insights",
+    label: "CeFi Controls",
+    href: "#cefi-insights",
+    icon: ShieldCheck,
+  },
 ];
 
 /**
  * White-primary dashboard layout shell with a fixed left sidebar on desktop,
  * collapsible drawer on mobile, and a confirmation modal for logging out.
  */
-export function DashboardShell({ children }: DashboardShellProps) {
+export function DashboardShell({
+  children,
+  activeSection = null,
+  onSelectSection,
+}: DashboardShellProps) {
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
@@ -69,11 +91,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
     <div className="flex min-h-dvh bg-neutral-50 text-neutral-950">
       {/* Desktop Left Sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-neutral-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-neutral-200 px-6">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-900">
-            <Landmark className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span className="text-base font-bold tracking-tight text-neutral-950">
+        <div className="flex h-16 items-center border-b border-neutral-200 px-6">
+          <span className="text-lg font-bold tracking-tight text-[#111B2E]">
             OpenTreasury
           </span>
         </div>
@@ -87,13 +106,30 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </p>
           {NAV_LINKS.map((item) => {
             const Icon = item.icon;
+            const isActive = activeSection === item.id;
             return (
               <a
-                key={item.href}
+                key={item.id}
                 href={item.href}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950"
+                aria-current={isActive ? "true" : undefined}
+                onClick={(e) => {
+                  if (onSelectSection) {
+                    e.preventDefault();
+                    onSelectSection(item.id);
+                  }
+                }}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                  isActive
+                    ? "bg-neutral-100 font-semibold text-[#111B2E]"
+                    : "font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950"
+                }`}
               >
-                <Icon className="h-4 w-4 text-neutral-500" aria-hidden="true" />
+                <Icon
+                  className={`h-4 w-4 ${
+                    isActive ? "text-[#111B2E]" : "text-neutral-500"
+                  }`}
+                  aria-hidden="true"
+                />
                 <span>{item.label}</span>
               </a>
             );
@@ -126,14 +162,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
           />
           <aside className="relative z-10 flex h-full w-64 flex-col border-r border-neutral-200 bg-white shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-5">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-900">
-                  <Landmark className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-base font-bold tracking-tight text-neutral-950">
-                  OpenTreasury
-                </span>
-              </div>
+              <span className="text-base font-bold tracking-tight text-[#111B2E]">
+                OpenTreasury
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
@@ -150,15 +181,29 @@ export function DashboardShell({ children }: DashboardShellProps) {
             >
               {NAV_LINKS.map((item) => {
                 const Icon = item.icon;
+                const isActive = activeSection === item.id;
                 return (
                   <a
-                    key={item.href}
+                    key={item.id}
                     href={item.href}
-                    onClick={() => setMobileNavOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={(e) => {
+                      setMobileNavOpen(false);
+                      if (onSelectSection) {
+                        e.preventDefault();
+                        onSelectSection(item.id);
+                      }
+                    }}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                      isActive
+                        ? "bg-neutral-100 font-semibold text-[#111B2E]"
+                        : "font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950"
+                    }`}
                   >
                     <Icon
-                      className="h-4 w-4 text-neutral-500"
+                      className={`h-4 w-4 ${
+                        isActive ? "text-[#111B2E]" : "text-neutral-500"
+                      }`}
                       aria-hidden="true"
                     />
                     <span>{item.label}</span>
@@ -273,7 +318,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 type="button"
                 disabled={isLoggingOut}
                 onClick={handleConfirmLogout}
-                className="rounded-lg bg-neutral-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
+                className="rounded-lg bg-[#111B2E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1a2944] disabled:opacity-50"
               >
                 {isLoggingOut ? "Logging out..." : "Log out"}
               </button>

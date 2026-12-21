@@ -16,10 +16,17 @@ const STATUS_BADGE_STYLES: Record<ContributionStatus, string> = {
   Flagged: "border-rose-200 bg-rose-50 text-rose-700",
 };
 
+interface UserContributionsTableProps {
+  /** Thickens the card border when selected from the sidebar menu. */
+  isHighlighted?: boolean;
+}
+
 /**
  * Searchable and filterable white-surface ledger table displaying individual user contributions.
  */
-export function UserContributionsTable() {
+export function UserContributionsTable({
+  isHighlighted = false,
+}: UserContributionsTableProps) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
 
@@ -45,7 +52,11 @@ export function UserContributionsTable() {
   return (
     <section
       id="contributions"
-      className="scroll-mt-20 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6"
+      className={`scroll-mt-20 rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 sm:p-6 ${
+        isHighlighted
+          ? "border-[#111B2E] ring-2 ring-[#111B2E]"
+          : "border-neutral-200"
+      }`}
     >
       {/* Header + Controls */}
       <div className="flex flex-col justify-between gap-4 border-b border-neutral-100 pb-5 lg:flex-row lg:items-center">
@@ -88,8 +99,8 @@ export function UserContributionsTable() {
                   onClick={() => setStatusFilter(status)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-neutral-950 text-white"
-                      : "text-neutral-600 hover:text-neutral-950"
+                      ? "bg-[#111B2E] text-white"
+                      : "text-neutral-600 hover:text-[#111B2E]"
                   }`}
                 >
                   {status}
