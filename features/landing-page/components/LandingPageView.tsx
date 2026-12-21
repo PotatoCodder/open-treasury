@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Activity,
   ArrowRight,
+  ArrowUp,
   BookOpenCheck,
   Layers,
   ShieldCheck,
@@ -153,13 +154,7 @@ export function LandingPageView() {
 
           <div className="relative z-10 w-full px-6 sm:px-10 lg:px-14">
             <div className="flex max-w-4xl flex-col items-start text-left">
-              <span
-                data-gsap="hero-item"
-                className="inline-flex items-center rounded-full border border-white/20 bg-white/5 px-4 py-1.5 font-mono text-xs tracking-wide text-white/85 uppercase sm:text-sm"
-              >
-                {HERO_CONTENT.badge}
-              </span>
-
+              
               <h1
                 data-gsap="hero-item"
                 className="mt-7 text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5rem]"
@@ -343,20 +338,15 @@ export function LandingPageView() {
               {CLOSING_CTA_CONTENT.description}
             </p>
 
-            <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-              <Link
-                href={CLOSING_CTA_CONTENT.primaryCta.href}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 sm:w-auto"
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15"
               >
-                <span>{CLOSING_CTA_CONTENT.primaryCta.label}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href={CLOSING_CTA_CONTENT.secondaryCta.href}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:w-auto"
-              >
-                {CLOSING_CTA_CONTENT.secondaryCta.label}
-              </Link>
+                <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                <span>{CLOSING_CTA_CONTENT.ascendLabel}</span>
+              </button>
             </div>
           </div>
         </section>
