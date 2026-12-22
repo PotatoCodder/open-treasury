@@ -1,4 +1,4 @@
-import { getEvmChainInfo } from "./chains";
+import { getEvmChainInfo, getSuiNetworkInfo } from "./chains";
 import type { WalletEcosystem } from "../types/web3.types";
 
 /**
@@ -37,6 +37,27 @@ export function formatWeiBalance(hexWei: string): string {
 }
 
 /**
+ * Converts a Sui MIST balance string (1 SUI = 10^9 MIST) into a clean human-readable string.
+ */
+export function formatMistBalance(mistValue: string | bigint): string {
+  try {
+    const mist = typeof mistValue === "bigint" ? mistValue : BigInt(mistValue);
+    const divisor = BigInt(10 ** 9);
+    const whole = mist / divisor;
+    const remainder = mist % divisor;
+    const fractional = remainder
+      .toString()
+      .padStart(9, "0")
+      .slice(0, 4)
+      .replace(/0+$/, "");
+
+    return fractional ? `${whole.toString()}.${fractional}` : whole.toString();
+  } catch {
+    return "0";
+  }
+}
+
+/**
  * Builds a public block explorer URL for the connected wallet address.
  */
 export function getAddressExplorerUrl(
@@ -44,6 +65,11 @@ export function getAddressExplorerUrl(
   address: string,
   chainId: string
 ): string {
+  if (ecosystem === "sui") {
+    const network = getSuiNetworkInfo(chainId);
+    return `${network.explorerBaseUrl}/account/${address}`;
+  }
+
   if (ecosystem === "solana") {
     return `https://solscan.io/account/${address}`;
   }

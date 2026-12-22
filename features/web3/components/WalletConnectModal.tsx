@@ -138,8 +138,7 @@ export function WalletConnectModal() {
                     Connect a Web3 Wallet
                   </h2>
                   <p className="mt-0.5 text-xs text-white/60">
-                    Verify on-chain treasury records with MetaMask, Phantom &amp;
-                    more
+                    Connect with Sui Move wallets, MetaMask, Phantom &amp; more
                   </p>
                 </div>
               </div>
@@ -155,11 +154,12 @@ export function WalletConnectModal() {
             </div>
 
             {/* Ecosystem Filter Tabs */}
-            <div className="flex items-center gap-1.5 border-b border-white/10 bg-white/[0.02] px-5 py-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 bg-white/[0.02] px-5 py-2.5">
               {(
                 [
-                  { id: "all", label: "All Wallets" },
-                  { id: "evm", label: "EVM (Ethereum & L2)" },
+                  { id: "all", label: "All" },
+                  { id: "sui", label: "Sui (Move)" },
+                  { id: "evm", label: "EVM" },
                   { id: "solana", label: "Solana" },
                 ] as const
               ).map((tab) => {
