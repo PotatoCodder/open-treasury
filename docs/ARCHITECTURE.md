@@ -16,6 +16,8 @@ open-treasury/
 ├── app/                  # Next.js App Router pages, layouts, and versioned APIs
 │   └── api/
 │       └── v1/           # Versioned REST endpoints (/api/v1/auth/*, /api/v1/health)
+├── contracts/            # On-chain Sui Move smart contracts
+│   └── open_treasury/    # open_treasury::treasury Move 2024 package & unit tests
 ├── features/             # Domain modules (modular monolith)
 │   ├── auth/
 │   │   ├── api/          # Auth API calls
@@ -28,10 +30,11 @@ open-treasury/
 │   │   ├── components/
 │   │   ├── types/
 │   │   └── index.ts
-│   └── web3/             # Multi-ecosystem Web3 wallet & blockchain transparency UI
+│   └── web3/             # Multi-ecosystem Web3 wallet & Sui Move contract integration
 │       ├── components/   # WalletConnectButton, WalletConnectModal
-│       ├── context/      # Web3Provider (EIP-6963 + Solana state & events)
-│       ├── lib/          # Wallet discovery, chain metadata, formatting helpers
+│       ├── context/      # Web3Provider (Sui Wallet Standard, EIP-6963, Solana)
+│       ├── hooks/        # React Query hooks for live Sui Treasury state & events
+│       ├── lib/          # Sui contract RPC client, wallet discovery, chain metadata
 │       ├── types/        # Web3 TypeScript interfaces
 │       └── index.ts      # Public feature exports
 ├── components/           # Global shared components

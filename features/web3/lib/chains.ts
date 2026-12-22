@@ -84,6 +84,58 @@ export function normalizeChainId(chainId: string | number): string {
 }
 
 /**
+ * Metadata for Sui networks used by OpenTreasury's Move smart contracts.
+ */
+export interface SuiNetworkConfig {
+  chainId: "sui:mainnet" | "sui:testnet" | "sui:devnet";
+  name: string;
+  shortName: string;
+  nativeSymbol: "SUI";
+  rpcUrl: string;
+  explorerBaseUrl: string;
+  isTestnet?: boolean;
+}
+
+export const SUI_NETWORKS: Record<string, SuiNetworkConfig> = {
+  "sui:mainnet": {
+    chainId: "sui:mainnet",
+    name: "Sui Mainnet",
+    shortName: "Sui",
+    nativeSymbol: "SUI",
+    rpcUrl: "https://fullnode.mainnet.sui.io:443",
+    explorerBaseUrl: "https://suiscan.xyz/mainnet",
+  },
+  "sui:testnet": {
+    chainId: "sui:testnet",
+    name: "Sui Testnet",
+    shortName: "Sui Testnet",
+    nativeSymbol: "SUI",
+    rpcUrl: "https://fullnode.testnet.sui.io:443",
+    explorerBaseUrl: "https://suiscan.xyz/testnet",
+    isTestnet: true,
+  },
+  "sui:devnet": {
+    chainId: "sui:devnet",
+    name: "Sui Devnet",
+    shortName: "Sui Devnet",
+    nativeSymbol: "SUI",
+    rpcUrl: "https://fullnode.devnet.sui.io:443",
+    explorerBaseUrl: "https://suiscan.xyz/devnet",
+    isTestnet: true,
+  },
+};
+
+/**
+ * Resolves display & explorer metadata for a Sui Wallet Standard chain identifier.
+ */
+export function getSuiNetworkInfo(chainId?: string): SuiNetworkConfig {
+  if (chainId && SUI_NETWORKS[chainId]) {
+    return SUI_NETWORKS[chainId];
+  }
+  return SUI_NETWORKS["sui:testnet"];
+}
+
+/**
  * Resolves display metadata for any EVM chain ID, gracefully falling back for custom networks.
  */
 export function getEvmChainInfo(chainId: string | number): EvmChainConfig {

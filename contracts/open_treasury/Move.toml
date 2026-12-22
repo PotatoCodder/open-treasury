@@ -1,0 +1,6 @@
+[package]
+name = "open_treasury"
+edition = "2024"
+
+[addresses]
+open_treasury = "0x0"

@@ -2,6 +2,8 @@ import type {
   Eip1193Provider,
   Eip6963ProviderDetail,
   SolanaInjectedProvider,
+  SuiWalletStandardProvider,
+  WalletEcosystem,
   WalletOption,
 } from "../types/web3.types";
 
@@ -22,7 +24,7 @@ interface WindowWithWallets extends Window {
 interface WalletCatalogEntry {
   id: string;
   name: string;
-  ecosystem: "evm" | "solana";
+  ecosystem: WalletEcosystem;
   rdnsMatches?: string[];
   nameMatches?: string[];
   accentColor: string;
@@ -36,6 +38,36 @@ interface WalletCatalogEntry {
  * and enriched with live providers when detected in the user's browser.
  */
 const POPULAR_WALLET_CATALOG: WalletCatalogEntry[] = [
+  {
+    id: "slush-sui",
+    name: "Slush (Sui Wallet)",
+    ecosystem: "sui",
+    nameMatches: ["slush", "sui wallet", "mysten"],
+    accentColor: "#4DA2FF",
+    shortTag: "SU",
+    installUrl: "https://slush.app/",
+    description: "Official Sui Move wallet for OpenTreasury contracts",
+  },
+  {
+    id: "suiet",
+    name: "Suiet Wallet",
+    ecosystem: "sui",
+    nameMatches: ["suiet"],
+    accentColor: "#38BDF8",
+    shortTag: "ST",
+    installUrl: "https://suiet.app/",
+    description: "Open-source Sui Move wallet for browser & mobile",
+  },
+  {
+    id: "phantom-sui",
+    name: "Phantom (Sui)",
+    ecosystem: "sui",
+    nameMatches: ["phantom"],
+    accentColor: "#AB9FF2",
+    shortTag: "PH",
+    installUrl: "https://phantom.app/download",
+    description: "Connect Phantom directly to Sui Move networks",
+  },
   {
     id: "metamask",
     name: "MetaMask",
@@ -146,12 +178,24 @@ function getFallbackShortTag(name: string): string {
   return name.slice(0, 2).toUpperCase() || "W3";
 }
 
+function matchSuiCatalogEntry(
+  provider: SuiWalletStandardProvider
+): WalletCatalogEntry | undefined {
+  const name = provider.name.toLowerCase();
+  return POPULAR_WALLET_CATALOG.find(
+    (entry) =>
+      entry.ecosystem === "sui" &&
+      entry.nameMatches?.some((match) => name.includes(match))
+  );
+}
+
 /**
- * Discovers all available browser wallets (EIP-6963 EVM providers, legacy `window.ethereum`,
- * and injected Solana wallets like Phantom, Solflare, and Backpack) merged with the popular catalog.
+ * Discovers all available browser wallets (Sui Wallet Standard, EIP-6963 EVM providers,
+ * legacy `window.ethereum`, and injected Solana wallets) merged with the popular catalog.
  */
 export function buildWalletOptions(
-  eip6963Providers: Eip6963ProviderDetail[]
+  eip6963Providers: Eip6963ProviderDetail[],
+  suiStandardWallets: SuiWalletStandardProvider[] = []
 ): WalletOption[] {
   const walletMap = new Map<string, WalletOption>();
 
@@ -167,6 +211,37 @@ export function buildWalletOptions(
       installUrl: entry.installUrl,
       description: entry.description,
     });
+  }
+
+  // 1b. Merge discovered Sui Wallet Standard providers (Slush, Suiet, Phantom Sui, Nightly, etc.)
+  for (const provider of suiStandardWallets) {
+    const matched = matchSuiCatalogEntry(provider);
+
+    if (matched) {
+      const existing = walletMap.get(matched.id)!;
+      walletMap.set(matched.id, {
+        ...existing,
+        name: matched.id === "phantom-sui" ? "Phantom (Sui)" : provider.name,
+        iconUrl: provider.icon || existing.iconUrl,
+        installed: true,
+        suiProvider: provider,
+      });
+    } else {
+      const slug = provider.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const customId = `sui-${slug}`;
+      walletMap.set(customId, {
+        id: customId,
+        name: provider.name,
+        ecosystem: "sui",
+        iconUrl: provider.icon,
+        accentColor: "#4DA2FF",
+        shortTag: getFallbackShortTag(provider.name),
+        installed: true,
+        installUrl: "https://sui.io/ecosystem",
+        description: "Detected Sui Wallet Standard provider",
+        suiProvider: provider,
+      });
+    }
   }
 
   // 2. Merge EIP-6963 discovered EVM providers (highest fidelity, zero conflicts)

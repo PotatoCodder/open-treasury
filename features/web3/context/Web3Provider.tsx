@@ -12,14 +12,23 @@ import {
   type ReactNode,
 } from "react";
 
-import { getEvmChainInfo, normalizeChainId } from "../lib/chains";
+import {
+  getEvmChainInfo,
+  getSuiNetworkInfo,
+  normalizeChainId,
+} from "../lib/chains";
 import { buildWalletOptions } from "../lib/walletDiscovery";
-import { formatWeiBalance, getFriendlyWalletError } from "../lib/walletUtils";
+import {
+  formatMistBalance,
+  formatWeiBalance,
+  getFriendlyWalletError,
+} from "../lib/walletUtils";
 import type {
   ConnectedWalletSession,
   Eip1193Provider,
   Eip6963ProviderDetail,
   SolanaInjectedProvider,
+  SuiWalletStandardProvider,
   WalletConnectionStatus,
   WalletOption,
   Web3ContextValue,
@@ -43,6 +52,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
   const [eip6963Providers, setEip6963Providers] = useState<
     Eip6963ProviderDetail[]
   >([]);
+  const [suiWallets, setSuiWallets] = useState<SuiWalletStandardProvider[]>([]);
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -56,17 +66,18 @@ export function Web3Provider({ children }: Web3ProviderProps) {
     null
   );
 
+  const activeSuiProviderRef = useRef<SuiWalletStandardProvider | null>(null);
   const activeEvmProviderRef = useRef<Eip1193Provider | null>(null);
   const activeSolanaProviderRef = useRef<SolanaInjectedProvider | null>(null);
   const hasAttemptedAutoReconnectRef = useRef(false);
 
-  // Discover EIP-6963 providers on mount
+  // Discover EIP-6963 EVM providers and Sui Wallet Standard providers on mount
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
 
-    const handleAnnounce = (event: Event) => {
+    const handleEip6963Announce = (event: Event) => {
       const customEvent = event as CustomEvent<Eip6963ProviderDetail>;
       const detail = customEvent.detail;
       if (!detail?.info?.uuid || !detail?.provider) {
@@ -87,11 +98,72 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       });
     };
 
-    window.addEventListener("eip6963:announceProvider", handleAnnounce);
+    const registerSuiWallet = (wallet: unknown) => {
+      const candidate = wallet as Partial<SuiWalletStandardProvider> | null;
+      if (
+        !candidate?.name ||
+        !Array.isArray(candidate.chains) ||
+        !candidate.chains.some(
+          (chain) => typeof chain === "string" && chain.startsWith("sui:")
+        ) ||
+        !candidate.features?.["standard:connect"]
+      ) {
+        return;
+      }
+
+      const validWallet = candidate as SuiWalletStandardProvider;
+      setSuiWallets((prev) => {
+        if (prev.some((item) => item.name === validWallet.name)) {
+          return prev;
+        }
+        return [...prev, validWallet];
+      });
+    };
+
+    const handleWalletStandardRegister = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        register?: (...wallets: unknown[]) => void;
+      }>;
+      if (typeof customEvent.detail === "function") {
+        (customEvent.detail as (api: { register: (...w: unknown[]) => void }) => void)({
+          register: (...discovered) => {
+            for (const wallet of discovered) {
+              registerSuiWallet(wallet);
+            }
+          },
+        });
+      }
+    };
+
+    window.addEventListener("eip6963:announceProvider", handleEip6963Announce);
     window.dispatchEvent(new Event("eip6963:requestProvider"));
 
+    window.addEventListener(
+      "wallet-standard:register-wallet",
+      handleWalletStandardRegister
+    );
+    window.dispatchEvent(
+      new CustomEvent("wallet-standard:app-ready", {
+        detail: {
+          register: (...discovered: unknown[]) => {
+            for (const wallet of discovered) {
+              registerSuiWallet(wallet);
+            }
+            return () => {};
+          },
+        },
+      })
+    );
+
     return () => {
-      window.removeEventListener("eip6963:announceProvider", handleAnnounce);
+      window.removeEventListener(
+        "eip6963:announceProvider",
+        handleEip6963Announce
+      );
+      window.removeEventListener(
+        "wallet-standard:register-wallet",
+        handleWalletStandardRegister
+      );
     };
   }, []);
 
@@ -99,8 +171,8 @@ export function Web3Provider({ children }: Web3ProviderProps) {
     if (!isHydrated) {
       return [];
     }
-    return buildWalletOptions(eip6963Providers);
-  }, [eip6963Providers, isHydrated]);
+    return buildWalletOptions(eip6963Providers, suiWallets);
+  }, [eip6963Providers, isHydrated, suiWallets]);
 
   const fetchEvmBalance = useCallback(
     async (
@@ -122,15 +194,51 @@ export function Web3Provider({ children }: Web3ProviderProps) {
     []
   );
 
+  const fetchSuiBalance = useCallback(
+    async (address: string, chainId: string): Promise<string | null> => {
+      try {
+        const network = getSuiNetworkInfo(chainId);
+        const res = await fetch(network.rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "suix_getBalance",
+            params: [address, "0x2::sui::SUI"],
+          }),
+        });
+        if (!res.ok) {
+          return null;
+        }
+        const json = (await res.json()) as {
+          result?: { totalBalance?: string };
+        };
+        return json.result?.totalBalance
+          ? formatMistBalance(json.result.totalBalance)
+          : null;
+      } catch {
+        return null;
+      }
+    },
+    []
+  );
+
   const disconnectWallet = useCallback(async () => {
     try {
       if (activeSolanaProviderRef.current) {
         await activeSolanaProviderRef.current.disconnect();
       }
+      if (activeSuiProviderRef.current) {
+        await activeSuiProviderRef.current.features[
+          "standard:disconnect"
+        ]?.disconnect();
+      }
     } catch {
       // Ignore provider-side disconnect errors so local state always clears cleanly
     }
 
+    activeSuiProviderRef.current = null;
     activeEvmProviderRef.current = null;
     activeSolanaProviderRef.current = null;
     setSession(null);
@@ -142,6 +250,62 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       window.localStorage.removeItem(STORAGE_KEY);
     }
   }, []);
+
+  const connectSuiWallet = useCallback(
+    async (wallet: WalletOption, silent = false) => {
+      const provider = wallet.suiProvider;
+      const connectFeature = provider?.features["standard:connect"];
+      if (!provider || !connectFeature) {
+        throw new Error(`${wallet.name} is not installed in this browser.`);
+      }
+
+      const result = await connectFeature.connect(
+        silent ? { silent: true } : undefined
+      );
+      const account = result?.accounts?.[0] ?? provider.accounts?.[0];
+
+      if (!account?.address) {
+        if (silent) {
+          return;
+        }
+        throw new Error("No Sui accounts were returned by your wallet.");
+      }
+
+      const suiChain =
+        account.chains?.find((c) => c.startsWith("sui:")) ??
+        provider.chains.find((c) => c.startsWith("sui:")) ??
+        "sui:testnet";
+      const network = getSuiNetworkInfo(suiChain);
+      const balanceFormatted = await fetchSuiBalance(
+        account.address,
+        network.chainId
+      );
+
+      activeEvmProviderRef.current = null;
+      activeSolanaProviderRef.current = null;
+      activeSuiProviderRef.current = provider;
+
+      setSession({
+        walletId: wallet.id,
+        walletName: wallet.name,
+        walletIconUrl: wallet.iconUrl,
+        ecosystem: "sui",
+        address: account.address,
+        chainId: network.chainId,
+        chainName: network.name,
+        nativeSymbol: "SUI",
+        balanceFormatted,
+      });
+      setStatus("connected");
+      setError(null);
+      setIsModalOpen(false);
+
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(STORAGE_KEY, wallet.id);
+      }
+    },
+    [fetchSuiBalance]
+  );
 
   const connectEvmWallet = useCallback(
     async (wallet: WalletOption, silent = false) => {
@@ -168,6 +332,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       const address = accounts[0];
       const balanceFormatted = await fetchEvmBalance(provider, address);
 
+      activeSuiProviderRef.current = null;
       activeSolanaProviderRef.current = null;
       activeEvmProviderRef.current = provider;
 
@@ -213,6 +378,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
         throw new Error("No public key was returned by your Solana wallet.");
       }
 
+      activeSuiProviderRef.current = null;
       activeEvmProviderRef.current = null;
       activeSolanaProviderRef.current = provider;
 
@@ -256,7 +422,9 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       setConnectingWalletId(wallet.id);
 
       try {
-        if (wallet.ecosystem === "evm") {
+        if (wallet.ecosystem === "sui") {
+          await connectSuiWallet(wallet, false);
+        } else if (wallet.ecosystem === "evm") {
           await connectEvmWallet(wallet, false);
         } else {
           await connectSolanaWallet(wallet, false);
@@ -268,7 +436,13 @@ export function Web3Provider({ children }: Web3ProviderProps) {
         setConnectingWalletId(null);
       }
     },
-    [connectEvmWallet, connectSolanaWallet, session, wallets]
+    [
+      connectEvmWallet,
+      connectSolanaWallet,
+      connectSuiWallet,
+      session,
+      wallets,
+    ]
   );
 
   const switchEvmChain = useCallback(
@@ -336,7 +510,9 @@ export function Web3Provider({ children }: Web3ProviderProps) {
 
     const attemptSilentReconnect = async () => {
       try {
-        if (target.ecosystem === "evm") {
+        if (target.ecosystem === "sui") {
+          await connectSuiWallet(target, true);
+        } else if (target.ecosystem === "evm") {
           await connectEvmWallet(target, true);
         } else {
           await connectSolanaWallet(target, true);
@@ -347,7 +523,13 @@ export function Web3Provider({ children }: Web3ProviderProps) {
     };
 
     void attemptSilentReconnect();
-  }, [connectEvmWallet, connectSolanaWallet, isHydrated, wallets]);
+  }, [
+    connectEvmWallet,
+    connectSolanaWallet,
+    connectSuiWallet,
+    isHydrated,
+    wallets,
+  ]);
 
   // Subscribe to live EVM account & chain changes
   useEffect(() => {
@@ -450,6 +632,48 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       provider.removeListener?.("disconnect", handleDisconnect);
     };
   }, [disconnectWallet, session?.ecosystem]);
+
+  // Subscribe to live Sui Wallet Standard account & chain changes
+  useEffect(() => {
+    const provider = activeSuiProviderRef.current;
+    const eventsFeature = provider?.features["standard:events"];
+    if (!provider || session?.ecosystem !== "sui" || !eventsFeature) {
+      return;
+    }
+
+    const unsubscribe = eventsFeature.on("change", ({ accounts }) => {
+      if (!accounts || accounts.length === 0) {
+        void disconnectWallet();
+        return;
+      }
+
+      const nextAccount = accounts[0];
+      const nextChain =
+        nextAccount.chains?.find((c) => c.startsWith("sui:")) ??
+        session.chainId;
+      const network = getSuiNetworkInfo(nextChain);
+
+      void fetchSuiBalance(nextAccount.address, network.chainId).then(
+        (balanceFormatted) => {
+          setSession((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  address: nextAccount.address,
+                  chainId: network.chainId,
+                  chainName: network.name,
+                  balanceFormatted,
+                }
+              : null
+          );
+        }
+      );
+    });
+
+    return () => {
+      unsubscribe?.();
+    };
+  }, [disconnectWallet, fetchSuiBalance, session?.chainId, session?.ecosystem]);
 
   const openWalletModal = useCallback(() => {
     setError(null);

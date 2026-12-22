@@ -1,7 +1,7 @@
 /**
  * Supported blockchain ecosystems for wallet connections.
  */
-export type WalletEcosystem = "evm" | "solana";
+export type WalletEcosystem = "sui" | "evm" | "solana";
 
 /**
  * High-level connection lifecycle states.
@@ -84,6 +84,45 @@ export interface SolanaInjectedProvider {
 }
 
 /**
+ * Minimal Wallet Standard account shape exposed by Sui wallets.
+ */
+export interface SuiWalletAccount {
+  address: string;
+  chains?: readonly string[];
+  label?: string;
+}
+
+/**
+ * Minimal Wallet Standard interface for Sui browser wallets
+ * (Slush / Sui Wallet, Suiet, Phantom Sui, Nightly, Ethos, Martian, etc.).
+ */
+export interface SuiWalletStandardProvider {
+  name: string;
+  icon?: string;
+  chains: readonly string[];
+  accounts: readonly SuiWalletAccount[];
+  features: {
+    "standard:connect"?: {
+      connect: (input?: {
+        silent?: boolean;
+      }) => Promise<{ accounts: readonly SuiWalletAccount[] }>;
+    };
+    "standard:disconnect"?: {
+      disconnect: () => Promise<void>;
+    };
+    "standard:events"?: {
+      on: (
+        event: "change",
+        listener: (properties: {
+          accounts?: readonly SuiWalletAccount[];
+          chains?: readonly string[];
+        }) => void
+      ) => () => void;
+    };
+  };
+}
+
+/**
  * Unified wallet descriptor rendered in the Connect Wallet modal.
  */
 export interface WalletOption {
@@ -97,6 +136,7 @@ export interface WalletOption {
   installed: boolean;
   installUrl: string;
   description: string;
+  suiProvider?: SuiWalletStandardProvider;
   evmProvider?: Eip1193Provider;
   solanaProvider?: SolanaInjectedProvider;
 }

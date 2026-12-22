@@ -21,20 +21,21 @@ OpenTreasury combines fast web UX with verifiable blockchain guarantees:
 
 | Layer | Responsibility | Examples |
 | :--- | :--- | :--- |
-| **On-Chain Transparency Layer** | Source of truth for verifiable public records, cryptographic hashes/Merkle roots, and signed governance events | EVM networks (Ethereum, Base, Polygon, Arbitrum, Sepolia) & Solana |
+| **On-Chain Transparency Layer (Sui Move)** | Primary smart contract ledger for deposits, budget allocations, disbursements, and cryptographic audit checkpoints (`contracts/open_treasury/`) | Sui Mainnet / Testnet (`open_treasury::treasury`), plus multi-chain explorer links |
 | **Off-Chain Application Layer** | Fast search, filtering, analytics, user accounts, and indexed views of on-chain data | Next.js App Router, PostgreSQL (Prisma), Redis |
-| **Web3 Client Layer (`features/web3/`)** | Frictionless, non-custodial wallet connection, chain switching, balance display, and explorer deep-linking | MetaMask, Phantom, Coinbase Wallet, Rabby, Solflare, Brave, Trust |
+| **Web3 Client Layer (`features/web3/`)** | Frictionless, non-custodial wallet connection, Sui RPC contract queries, chain switching, balance display, and explorer deep-linking | Slush (Sui Wallet), Suiet, Phantom (Sui & Solana), MetaMask, Coinbase Wallet, Rabby, Solflare |
 
 ---
 
 ## 3. Multi-Ecosystem Wallet Integration
 
-To ensure anyone can connect without friction, OpenTreasury supports both **EVM** and **Solana** ecosystems out of the box with zero mandatory third-party API keys:
+To ensure anyone can connect without friction, OpenTreasury supports **Sui (Move)**, **EVM**, and **Solana** ecosystems out of the box with zero mandatory third-party API keys:
 
 ### Discovery Standards
-1. **EIP-6963 (Multi Injected Provider Discovery):** Automatically detects modern EVM browser extensions (MetaMask, Phantom EVM, Coinbase Wallet, Rabby, Brave Wallet, Trust Wallet, OKX, Rainbow, etc.) without `window.ethereum` provider collisions.
-2. **Legacy `window.ethereum` Fallback:** Gracefully detects older injected EVM wallets and multi-provider arrays.
-3. **Native Solana Providers:** Detects injected Solana wallets including **Phantom** (`window.phantom.solana`), **Solflare** (`window.solflare`), **Backpack** (`window.backpack`), and **Coinbase Solana**.
+1. **Sui Wallet Standard (`wallet-standard:register-wallet`):** Automatically discovers Sui Move wallets including **Slush (Sui Wallet)**, **Suiet**, **Phantom (Sui)**, **Nightly**, and **Ethos** to interact directly with `open_treasury::treasury`. See [CONTRACT.md](./CONTRACT.md) for the full Sui Move smart contract specification.
+2. **EIP-6963 (Multi Injected Provider Discovery):** Automatically detects modern EVM browser extensions (MetaMask, Phantom EVM, Coinbase Wallet, Rabby, Brave Wallet, Trust Wallet, OKX, Rainbow, etc.) without `window.ethereum` provider collisions.
+3. **Legacy `window.ethereum` Fallback:** Gracefully detects older injected EVM wallets and multi-provider arrays.
+4. **Native Solana Providers:** Detects injected Solana wallets including **Phantom** (`window.phantom.solana`), **Solflare** (`window.solflare`), **Backpack** (`window.backpack`), and **Coinbase Solana**.
 
 ### User Experience Highlights
 - **1-Click Detection:** Installed browser wallets automatically surface at the top of the modal with a `Detected` indicator.
