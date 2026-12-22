@@ -4,8 +4,8 @@
 
 ## Key Capabilities
 
-- **Blockchain-Backed Transparency:** Public financial records and checkpoints are designed to be independently verifiable on-chain via public block explorers.
-- **Multi-Wallet Web3 Support:** Connect seamlessly from the navbar using **MetaMask**, **Phantom** (Solana & EVM), **Coinbase Wallet**, **Rabby**, **Solflare**, **Brave Wallet**, **Trust Wallet**, and any EIP-6963 compatible browser wallet.
+- **Sui Move Smart Contract:** Immutable on-chain treasury ledger (`contracts/open_treasury/`) handling public deposits, budget allocations, disbursements, and Merkle audit checkpoints.
+- **Multi-Wallet Web3 Support:** Connect seamlessly from the navbar using **Slush (Sui Wallet)**, **Suiet**, **MetaMask**, **Phantom** (Sui, Solana & EVM), **Coinbase Wallet**, **Rabby**, **Solflare**, **Brave Wallet**, and other standard browser wallets.
 - **Modular Monolith Architecture:** Feature-isolated Next.js App Router codebase with strict public module boundaries (`features/*`).
 
 ## Getting Started
@@ -22,6 +22,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser and click **
 
 ## Documentation
 
+- [Smart Contract Specification (Sui Move)](docs/CONTRACT.md) — `open_treasury::treasury` objects, entry functions, events, error codes, and deployment guide.
 - [Blockchain Transparency Architecture](docs/BLOCKCHAIN_TRANSPARENCY.md) — Why OpenTreasury uses the blockchain for transparency and how multi-wallet connectivity works.
 - [System Architecture](docs/ARCHITECTURE.md) — Feature-based modular monolith structure and directory layout.
 - [Architecture Diagrams](docs/DIAGRAMS.md) — Hybrid blockchain transparency and multi-wallet connection flows.
