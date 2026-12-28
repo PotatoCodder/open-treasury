@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import type { Transaction } from "@mysten/sui/transactions";
 
 import {
   getEvmChainInfo,
@@ -28,6 +29,8 @@ import type {
   Eip1193Provider,
   Eip6963ProviderDetail,
   SolanaInjectedProvider,
+  SuiTransactionExecutionResult,
+  SuiWalletAccount,
   SuiWalletStandardProvider,
   WalletConnectionStatus,
   WalletOption,
@@ -67,6 +70,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
   );
 
   const activeSuiProviderRef = useRef<SuiWalletStandardProvider | null>(null);
+  const activeSuiAccountRef = useRef<SuiWalletAccount | null>(null);
   const activeEvmProviderRef = useRef<Eip1193Provider | null>(null);
   const activeSolanaProviderRef = useRef<SolanaInjectedProvider | null>(null);
   const hasAttemptedAutoReconnectRef = useRef(false);
@@ -239,6 +243,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
     }
 
     activeSuiProviderRef.current = null;
+    activeSuiAccountRef.current = null;
     activeEvmProviderRef.current = null;
     activeSolanaProviderRef.current = null;
     setSession(null);
@@ -284,6 +289,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       activeEvmProviderRef.current = null;
       activeSolanaProviderRef.current = null;
       activeSuiProviderRef.current = provider;
+      activeSuiAccountRef.current = account;
 
       setSession({
         walletId: wallet.id,
@@ -333,6 +339,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       const balanceFormatted = await fetchEvmBalance(provider, address);
 
       activeSuiProviderRef.current = null;
+      activeSuiAccountRef.current = null;
       activeSolanaProviderRef.current = null;
       activeEvmProviderRef.current = provider;
 
@@ -379,6 +386,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       }
 
       activeSuiProviderRef.current = null;
+      activeSuiAccountRef.current = null;
       activeEvmProviderRef.current = null;
       activeSolanaProviderRef.current = provider;
 
@@ -648,6 +656,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       }
 
       const nextAccount = accounts[0];
+      activeSuiAccountRef.current = nextAccount;
       const nextChain =
         nextAccount.chains?.find((c) => c.startsWith("sui:")) ??
         session.chainId;
@@ -674,6 +683,76 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       unsubscribe?.();
     };
   }, [disconnectWallet, fetchSuiBalance, session?.chainId, session?.ecosystem]);
+
+  const signAndExecuteSuiTransaction = useCallback(
+    async (transaction: Transaction): Promise<SuiTransactionExecutionResult> => {
+      const provider = activeSuiProviderRef.current;
+      const account = activeSuiAccountRef.current ?? provider?.accounts?.[0];
+
+      if (!provider || !account || session?.ecosystem !== "sui") {
+        throw new Error(
+          "Connect a Sui wallet (e.g. Slush, Suiet, or Phantom Sui) to sign this transaction."
+        );
+      }
+
+      const chain = (
+        session.chainId.startsWith("sui:") ? session.chainId : "sui:testnet"
+      ) as `${string}:${string}`;
+
+      transaction.setSenderIfNotSet(account.address);
+
+      try {
+        const v2Feature = provider.features["sui:signAndExecuteTransaction"];
+        const legacyFeature =
+          provider.features["sui:signAndExecuteTransactionBlock"];
+
+        let result: { digest: string } | undefined;
+
+        if (v2Feature) {
+          result = await v2Feature.signAndExecuteTransaction({
+            transaction,
+            account,
+            chain,
+          });
+        } else if (legacyFeature) {
+          result = await legacyFeature.signAndExecuteTransactionBlock({
+            transactionBlock: transaction,
+            account,
+            chain,
+          });
+        } else {
+          throw new Error(
+            `${session.walletName} does not support Sui transaction execution.`
+          );
+        }
+
+        if (!result?.digest) {
+          throw new Error("Wallet did not return a transaction digest.");
+        }
+
+        const network = getSuiNetworkInfo(chain);
+
+        // Refresh connected Sui balance after execution
+        void fetchSuiBalance(account.address, network.chainId).then(
+          (balanceFormatted) => {
+            setSession((prev) =>
+              prev && prev.address === account.address
+                ? { ...prev, balanceFormatted }
+                : prev
+            );
+          }
+        );
+
+        return {
+          digest: result.digest,
+          explorerTxUrl: `${network.explorerBaseUrl}/tx/${result.digest}`,
+        };
+      } catch (err) {
+        throw new Error(getFriendlyWalletError(err));
+      }
+    },
+    [fetchSuiBalance, session]
+  );
 
   const openWalletModal = useCallback(() => {
     setError(null);
@@ -702,6 +781,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       connectWallet,
       disconnectWallet,
       switchEvmChain,
+      signAndExecuteSuiTransaction,
       clearError,
     }),
     [
@@ -714,6 +794,7 @@ export function Web3Provider({ children }: Web3ProviderProps) {
       isModalOpen,
       openWalletModal,
       session,
+      signAndExecuteSuiTransaction,
       status,
       switchEvmChain,
       wallets,

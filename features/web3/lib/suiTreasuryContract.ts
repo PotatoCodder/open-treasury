@@ -1,5 +1,12 @@
+import { Transaction } from "@mysten/sui/transactions";
+
 import { getSuiNetworkInfo, type SuiNetworkConfig } from "./chains";
 import { formatMistBalance } from "./walletUtils";
+
+/**
+ * Shared Sui system Clock object ID required by `open_treasury::treasury` calls.
+ */
+export const SUI_CLOCK_OBJECT_ID = "0x6";
 
 /**
  * Sui Move package and module configuration for OpenTreasury.
@@ -215,4 +222,253 @@ export async function fetchOnChainTreasuryEvents(
       explorerTxUrl: `${network.explorerBaseUrl}/tx/${ev.id.txDigest}`,
     };
   });
+}
+
+/**
+ * Converts a decimal SUI amount string (e.g. `"1.25"`) into exact MIST (`bigint`)
+ * without floating-point rounding errors. Throws if invalid or `<= 0`.
+ */
+export function parseSuiToMist(suiAmount: string): bigint {
+  const trimmed = suiAmount.trim();
+  if (!/^\d+(\.\d{1,9})?$/.test(trimmed)) {
+    throw new Error(
+      "Enter a valid positive SUI amount (up to 9 decimal places)."
+    );
+  }
+
+  const [wholePart, fractionalPart = ""] = trimmed.split(".");
+  const paddedFraction = fractionalPart.padEnd(9, "0");
+  const mist = BigInt(wholePart) * BigInt(10 ** 9) + BigInt(paddedFraction);
+
+  if (mist <= BigInt(0)) {
+    throw new Error("Amount must be greater than 0 SUI.");
+  }
+
+  return mist;
+}
+
+/**
+ * Parses a hex string (with or without `0x` prefix) into a `number[]` byte vector
+ * suitable for Sui Move `vector<u8>` arguments.
+ */
+export function parseHexBytes(hexInput: string, expectedBytes?: number): number[] {
+  const clean = hexInput.trim().replace(/^0x/i, "");
+
+  if (!clean) {
+    if (expectedBytes && expectedBytes > 0) {
+      throw new Error(`Expected a ${expectedBytes}-byte hex string.`);
+    }
+    return [];
+  }
+
+  if (clean.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(clean)) {
+    throw new Error("Enter a valid even-length hexadecimal string.");
+  }
+
+  const byteLength = clean.length / 2;
+  if (expectedBytes !== undefined && byteLength !== expectedBytes) {
+    throw new Error(
+      `Expected exactly ${expectedBytes} bytes (${expectedBytes * 2} hex characters), got ${byteLength} bytes.`
+    );
+  }
+
+  const bytes: number[] = [];
+  for (let i = 0; i < clean.length; i += 2) {
+    bytes.push(parseInt(clean.slice(i, i + 2), 16));
+  }
+  return bytes;
+}
+
+/**
+ * Queries Sui RPC to check whether `ownerAddress` owns the `open_treasury::treasury::AdminCap`.
+ * Returns the `AdminCap` object ID if found, or `null` otherwise.
+ */
+export async function fetchSuiAdminCapId(
+  ownerAddress: string,
+  packageId = SUI_TREASURY_CONFIG.packageId,
+  networkId: SuiNetworkConfig["chainId"] = SUI_TREASURY_CONFIG.network
+): Promise<string | null> {
+  if (!ownerAddress || !packageId) {
+    return null;
+  }
+
+  const network = getSuiNetworkInfo(networkId);
+  const structType = `${packageId}::${SUI_TREASURY_CONFIG.moduleName}::AdminCap`;
+
+  const response = await fetch(network.rpcUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "suix_getOwnedObjects",
+      params: [
+        ownerAddress,
+        {
+          filter: { StructType: structType },
+          options: { showType: true },
+        },
+        null,
+        1,
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Sui RPC returned HTTP ${response.status}`);
+  }
+
+  const payload = (await response.json()) as {
+    result?: {
+      data?: Array<{
+        data?: { objectId?: string };
+      }>;
+    };
+  };
+
+  return payload.result?.data?.[0]?.data?.objectId ?? null;
+}
+
+/**
+ * Builds a Sui `Transaction` calling `open_treasury::treasury::deposit`.
+ */
+export function buildDepositTransaction(params: {
+  amountMist: bigint;
+  memo: string;
+  packageId?: string;
+  treasuryObjectId?: string;
+}): Transaction {
+  const packageId = params.packageId ?? SUI_TREASURY_CONFIG.packageId;
+  const treasuryObjectId =
+    params.treasuryObjectId ?? SUI_TREASURY_CONFIG.treasuryObjectId;
+
+  if (!packageId || !treasuryObjectId) {
+    throw new Error("Sui treasury package or object ID is not configured.");
+  }
+
+  const tx = new Transaction();
+  const [paymentCoin] = tx.splitCoins(tx.gas, [
+    tx.pure.u64(params.amountMist),
+  ]);
+
+  tx.moveCall({
+    target: `${packageId}::${SUI_TREASURY_CONFIG.moduleName}::deposit`,
+    arguments: [
+      tx.object(treasuryObjectId),
+      paymentCoin,
+      tx.pure.string(params.memo),
+      tx.object(SUI_CLOCK_OBJECT_ID),
+    ],
+  });
+
+  return tx;
+}
+
+/**
+ * Builds a Sui `Transaction` calling `open_treasury::treasury::create_allocation`.
+ */
+export function buildCreateAllocationTransaction(params: {
+  adminCapId: string;
+  category: string;
+  description: string;
+  amountMist: bigint;
+  packageId?: string;
+  treasuryObjectId?: string;
+}): Transaction {
+  const packageId = params.packageId ?? SUI_TREASURY_CONFIG.packageId;
+  const treasuryObjectId =
+    params.treasuryObjectId ?? SUI_TREASURY_CONFIG.treasuryObjectId;
+
+  if (!packageId || !treasuryObjectId) {
+    throw new Error("Sui treasury package or object ID is not configured.");
+  }
+
+  const tx = new Transaction();
+  tx.moveCall({
+    target: `${packageId}::${SUI_TREASURY_CONFIG.moduleName}::create_allocation`,
+    arguments: [
+      tx.object(params.adminCapId),
+      tx.object(treasuryObjectId),
+      tx.pure.string(params.category),
+      tx.pure.string(params.description),
+      tx.pure.u64(params.amountMist),
+      tx.object(SUI_CLOCK_OBJECT_ID),
+    ],
+  });
+
+  return tx;
+}
+
+/**
+ * Builds a Sui `Transaction` calling `open_treasury::treasury::disburse`.
+ */
+export function buildDisburseTransaction(params: {
+  adminCapId: string;
+  allocationId: bigint;
+  recipient: string;
+  amountMist: bigint;
+  purpose: string;
+  receiptHashBytes: number[];
+  packageId?: string;
+  treasuryObjectId?: string;
+}): Transaction {
+  const packageId = params.packageId ?? SUI_TREASURY_CONFIG.packageId;
+  const treasuryObjectId =
+    params.treasuryObjectId ?? SUI_TREASURY_CONFIG.treasuryObjectId;
+
+  if (!packageId || !treasuryObjectId) {
+    throw new Error("Sui treasury package or object ID is not configured.");
+  }
+
+  const tx = new Transaction();
+  tx.moveCall({
+    target: `${packageId}::${SUI_TREASURY_CONFIG.moduleName}::disburse`,
+    arguments: [
+      tx.object(params.adminCapId),
+      tx.object(treasuryObjectId),
+      tx.pure.u64(params.allocationId),
+      tx.pure.address(params.recipient),
+      tx.pure.u64(params.amountMist),
+      tx.pure.string(params.purpose),
+      tx.pure.vector("u8", params.receiptHashBytes),
+      tx.object(SUI_CLOCK_OBJECT_ID),
+    ],
+  });
+
+  return tx;
+}
+
+/**
+ * Builds a Sui `Transaction` calling `open_treasury::treasury::record_audit_checkpoint`.
+ */
+export function buildRecordAuditCheckpointTransaction(params: {
+  adminCapId: string;
+  merkleRootBytes: number[];
+  reportUri: string;
+  summary: string;
+  packageId?: string;
+  treasuryObjectId?: string;
+}): Transaction {
+  const packageId = params.packageId ?? SUI_TREASURY_CONFIG.packageId;
+  const treasuryObjectId =
+    params.treasuryObjectId ?? SUI_TREASURY_CONFIG.treasuryObjectId;
+
+  if (!packageId || !treasuryObjectId) {
+    throw new Error("Sui treasury package or object ID is not configured.");
+  }
+
+  const tx = new Transaction();
+  tx.moveCall({
+    target: `${packageId}::${SUI_TREASURY_CONFIG.moduleName}::record_audit_checkpoint`,
+    arguments: [
+      tx.object(params.adminCapId),
+      tx.object(treasuryObjectId),
+      tx.pure.vector("u8", params.merkleRootBytes),
+      tx.pure.string(params.reportUri),
+      tx.pure.string(params.summary),
+      tx.object(SUI_CLOCK_OBJECT_ID),
+    ],
+  });
+
+  return tx;
 }

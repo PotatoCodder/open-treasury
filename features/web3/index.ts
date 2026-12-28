@@ -2,15 +2,25 @@ export { Web3Provider, useWeb3 } from "./context/Web3Provider";
 export { WalletConnectButton } from "./components/WalletConnectButton";
 export { WalletConnectModal } from "./components/WalletConnectModal";
 export {
+  useSuiAdminCap,
   useSuiTreasuryEvents,
+  useSuiTreasuryMutations,
   useSuiTreasurySummary,
 } from "./hooks/useSuiTreasury";
 export {
+  SUI_CLOCK_OBJECT_ID,
   SUI_TREASURY_CONFIG,
+  buildCreateAllocationTransaction,
+  buildDepositTransaction,
+  buildDisburseTransaction,
+  buildRecordAuditCheckpointTransaction,
   fetchOnChainTreasuryEvents,
   fetchOnChainTreasurySummary,
+  fetchSuiAdminCapId,
   getMoveTarget,
   isSuiTreasuryConfigured,
+  parseHexBytes,
+  parseSuiToMist,
 } from "./lib/suiTreasuryContract";
 export {
   formatMistBalance,
@@ -33,6 +43,7 @@ export type { SuiNetworkConfig } from "./lib/chains";
 export type {
   ConnectedWalletSession,
   EvmChainConfig,
+  SuiTransactionExecutionResult,
   SuiWalletAccount,
   SuiWalletStandardProvider,
   WalletConnectionStatus,

@@ -14,4 +14,5 @@ External libraries installed in this project and their current implementation st
 | `gsap` / `@gsap/react` | `3.15.1` / `2.1.2` | Scroll-triggered landing animations | Implemented |
 | `zod` | `4.6.7` | Schema validation (forms & API) | Implemented |
 | `jose` | `6.3.1` | JWT signing & verification | Implemented |
+| `@mysten/sui` | `3.2.0` | Sui Move transaction building & signing | Implemented |
 | `tailwindcss` | `4.3.3` | Utility-first CSS styling | Implemented |

@@ -1,6 +1,10 @@
 export type TimeframeKey = "7D" | "30D" | "90D" | "ALL";
 
-export type DashboardSectionId = "analytics" | "contributions" | "cefi-insights";
+export type DashboardSectionId =
+  | "analytics"
+  | "on-chain"
+  | "contributions"
+  | "cefi-insights";
 
 export type ContributionStatus = "Verified" | "Pending" | "Flagged";
 

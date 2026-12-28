@@ -1,3 +1,5 @@
+import type { Transaction } from "@mysten/sui/transactions";
+
 /**
  * Supported blockchain ecosystems for wallet connections.
  */
@@ -90,6 +92,15 @@ export interface SuiWalletAccount {
   address: string;
   chains?: readonly string[];
   label?: string;
+  publicKey?: Uint8Array;
+}
+
+/**
+ * Result returned after signing and executing a Sui transaction via a browser wallet.
+ */
+export interface SuiTransactionExecutionResult {
+  digest: string;
+  explorerTxUrl: string;
 }
 
 /**
@@ -118,6 +129,20 @@ export interface SuiWalletStandardProvider {
           chains?: readonly string[];
         }) => void
       ) => () => void;
+    };
+    "sui:signAndExecuteTransaction"?: {
+      signAndExecuteTransaction: (input: {
+        transaction: Transaction;
+        account: SuiWalletAccount;
+        chain: `${string}:${string}`;
+      }) => Promise<{ digest: string; effects?: unknown }>;
+    };
+    "sui:signAndExecuteTransactionBlock"?: {
+      signAndExecuteTransactionBlock: (input: {
+        transactionBlock: Transaction;
+        account: SuiWalletAccount;
+        chain: `${string}:${string}`;
+      }) => Promise<{ digest: string; effects?: unknown }>;
     };
   };
 }
@@ -184,5 +209,8 @@ export interface Web3ContextValue {
   connectWallet: (walletId: string) => Promise<void>;
   disconnectWallet: () => Promise<void>;
   switchEvmChain: (chainIdHex: string) => Promise<void>;
+  signAndExecuteSuiTransaction: (
+    transaction: Transaction
+  ) => Promise<SuiTransactionExecutionResult>;
   clearError: () => void;
 }
