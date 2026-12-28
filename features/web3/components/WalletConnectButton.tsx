@@ -25,6 +25,10 @@ interface WalletConnectButtonProps {
    */
   variant?: "desktop" | "mobile";
   /**
+   * Color surface polarity (`"dark"` for navy navbars, `"light"` for white dashboards).
+   */
+  surface?: "dark" | "light";
+  /**
    * Optional callback invoked when the user triggers an action (e.g. to close a mobile drawer).
    */
   onAction?: () => void;
@@ -37,6 +41,7 @@ interface WalletConnectButtonProps {
  */
 export function WalletConnectButton({
   variant = "desktop",
+  surface = "dark",
   onAction,
 }: WalletConnectButtonProps) {
   const {
@@ -105,25 +110,37 @@ export function WalletConnectButton({
     onAction?.();
   };
 
+  const isLight = surface === "light";
+
   // Disconnected or connecting state
   if (!session) {
     const isConnecting = status === "connecting";
+
+    const disconnectedClass = isLight
+      ? variant === "mobile"
+        ? "flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#111B2E]/20 bg-[#111B2E] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1a2944] disabled:opacity-60"
+        : "inline-flex items-center gap-2 rounded-lg border border-[#111B2E]/15 bg-[#111B2E] px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#1a2944] disabled:opacity-60"
+      : variant === "mobile"
+        ? "flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-sky-400/35 bg-sky-400/12 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-400/20 disabled:opacity-60"
+        : "inline-flex items-center gap-2 rounded-lg border border-sky-400/35 bg-sky-400/12 px-3.5 py-2 text-sm font-medium text-white transition-all hover:border-sky-300/60 hover:bg-sky-400/20 disabled:opacity-60";
 
     return (
       <button
         type="button"
         onClick={handleOpenModal}
         disabled={isConnecting}
-        className={
-          variant === "mobile"
-            ? "flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-sky-400/35 bg-sky-400/12 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-400/20 disabled:opacity-60"
-            : "inline-flex items-center gap-2 rounded-lg border border-sky-400/35 bg-sky-400/12 px-3.5 py-2 text-sm font-medium text-white transition-all hover:border-sky-300/60 hover:bg-sky-400/20 disabled:opacity-60"
-        }
+        className={disconnectedClass}
       >
         {isConnecting ? (
-          <Loader2 className="h-4 w-4 animate-spin text-sky-300" aria-hidden="true" />
+          <Loader2
+            className={`h-4 w-4 animate-spin ${isLight ? "text-white" : "text-sky-300"}`}
+            aria-hidden="true"
+          />
         ) : (
-          <Wallet className="h-4 w-4 text-sky-300" aria-hidden="true" />
+          <Wallet
+            className={`h-4 w-4 ${isLight ? "text-white" : "text-sky-300"}`}
+            aria-hidden="true"
+          />
         )}
         <span>{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
       </button>
@@ -206,16 +223,30 @@ export function WalletConnectButton({
         onClick={() => setMenuOpen((prev) => !prev)}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        className="inline-flex items-center gap-2 rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-white transition-all hover:border-emerald-300/60 hover:bg-emerald-500/15"
+        className={
+          isLight
+            ? "inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-900 shadow-2xs transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+            : "inline-flex items-center gap-2 rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-white transition-all hover:border-emerald-300/60 hover:bg-emerald-500/15"
+        }
       >
-        <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-        <span className="font-mono text-xs tracking-tight text-white">
+        <span
+          className={`h-2 w-2 rounded-full ${
+            isLight
+              ? "bg-emerald-500"
+              : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
+          }`}
+        />
+        <span
+          className={`font-mono text-xs tracking-tight ${
+            isLight ? "text-neutral-900" : "text-white"
+          }`}
+        >
           {shortAddress}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-white/70 transition-transform ${
-            menuOpen ? "rotate-180" : ""
-          }`}
+          className={`h-3.5 w-3.5 transition-transform ${
+            isLight ? "text-neutral-500" : "text-white/70"
+          } ${menuOpen ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>
@@ -223,7 +254,7 @@ export function WalletConnectButton({
       {menuOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-white/15 bg-[#0F192B] p-4 text-white shadow-2xl"
+          className="absolute right-0 z-40 mt-2 w-72 overflow-hidden rounded-2xl border border-white/15 bg-[#0F192B] p-4 text-white shadow-2xl"
         >
           {/* Connected Wallet Summary */}
           <div className="flex items-center justify-between gap-2">
