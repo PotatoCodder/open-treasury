@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import {
+  ArrowDownToLine,
   Blocks,
   ExternalLink,
   FileCheck2,
   RefreshCw,
   ShieldAlert,
+  ShieldCheck,
 } from "lucide-react";
 
 import {
@@ -14,10 +16,15 @@ import {
   formatWalletAddress,
   isSuiTreasuryConfigured,
   SUI_TREASURY_CONFIG,
+  useSuiAdminCap,
   useSuiTreasuryEvents,
   useSuiTreasurySummary,
+  useWeb3,
   type OnChainTreasuryEvent,
 } from "@/features/web3";
+
+import { SuiAdminActionsModal } from "./SuiAdminActionsModal";
+import { SuiDepositModal } from "./SuiDepositModal";
 
 interface OnChainTreasuryPanelProps {
   /** Thickens the panel border when selected from the sidebar menu. */
@@ -169,22 +176,30 @@ export function OnChainTreasuryPanel({
   isHighlighted = false,
 }: OnChainTreasuryPanelProps) {
   const configured = isSuiTreasuryConfigured();
+  const { session } = useWeb3();
   const [eventFilter, setEventFilter] = useState<EventFilter>("All");
+  const [depositOpen, setDepositOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   const summaryQuery = useSuiTreasurySummary();
   const eventsQuery = useSuiTreasuryEvents(20);
+  const adminCapQuery = useSuiAdminCap();
 
   const summary = summaryQuery.data;
+  const adminCapId = adminCapQuery.data ?? null;
+  const isSuiWalletConnected = session?.ecosystem === "sui";
 
-  const unallocatedSui = useMemo(() => {
-    if (!summary) return "0";
+  const { unallocatedMist, unallocatedSui } = useMemo(() => {
+    if (!summary) {
+      return { unallocatedMist: BigInt(0), unallocatedSui: "0" };
+    }
     try {
       const deposited = BigInt(summary.totalDepositedMist);
       const allocated = BigInt(summary.totalAllocatedMist);
       const diff = deposited > allocated ? deposited - allocated : BigInt(0);
-      return formatMistBalance(diff);
+      return { unallocatedMist: diff, unallocatedSui: formatMistBalance(diff) };
     } catch {
-      return "0";
+      return { unallocatedMist: BigInt(0), unallocatedSui: "0" };
     }
   }, [summary]);
 
@@ -229,9 +244,40 @@ export function OnChainTreasuryPanel({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setDepositOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#111B2E] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1a2944]"
+            >
+              <ArrowDownToLine className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Deposit SUI</span>
+            </button>
+
+            {adminCapId ? (
+              <button
+                type="button"
+                onClick={() => setAdminOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Admin Controls</span>
+              </button>
+            ) : (
+              isSuiWalletConnected &&
+              !adminCapQuery.isLoading && (
+                <span
+                  title="Only the wallet holding AdminCap can allocate, disburse, or record audit checkpoints."
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 font-mono text-[11px] text-neutral-500"
+                >
+                  Contributor View
+                </span>
+              )
+            )}
+
+            <button
+              type="button"
               onClick={() => {
                 void summaryQuery.refetch();
                 void eventsQuery.refetch();
+                void adminCapQuery.refetch();
               }}
               disabled={isRefreshing}
               className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
@@ -248,9 +294,9 @@ export function OnChainTreasuryPanel({
                 href={summary.explorerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111B2E] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1a2944]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-950"
               >
-                <span>View on Explorer</span>
+                <span>Explorer</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
@@ -489,6 +535,21 @@ export function OnChainTreasuryPanel({
             )}
           </div>
         </div>
+      )}
+
+      <SuiDepositModal
+        open={depositOpen}
+        onClose={() => setDepositOpen(false)}
+      />
+
+      {adminCapId && (
+        <SuiAdminActionsModal
+          open={adminOpen}
+          adminCapId={adminCapId}
+          unallocatedMist={unallocatedMist}
+          unallocatedSui={unallocatedSui}
+          onClose={() => setAdminOpen(false)}
+        />
       )}
     </section>
   );

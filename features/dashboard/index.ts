@@ -5,6 +5,8 @@ export { DashboardShell } from "./components/DashboardShell";
 export { DashboardView } from "./components/DashboardView";
 export { ImportantNotifications } from "./components/ImportantNotifications";
 export { OnChainTreasuryPanel } from "./components/OnChainTreasuryPanel";
+export { SuiAdminActionsModal } from "./components/SuiAdminActionsModal";
+export { SuiDepositModal } from "./components/SuiDepositModal";
 export { UserContributionsTable } from "./components/UserContributionsTable";
 
 // 2. Types
