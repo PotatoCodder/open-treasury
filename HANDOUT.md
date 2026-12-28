@@ -47,5 +47,20 @@
 
 ---
 
-## Remaining Next Steps (Not Implemented Yet)
-- **Write Transaction Modals:** `deposit`, `create_allocation`, `disburse`, and `record_audit_checkpoint` (signing Move calls via the connected Sui wallet, with `AdminCap` ownership checks for admin actions).
+## Full On-Chain Transactions Added (`feat/sui-treasury-transactions`)
+
+### 4. Sui Wallet Standard Signing & Move Transaction Builders
+- **Dependency:** Installed `@mysten/sui` (`3.2.0`) and documented in `docs/LIBRARIES.md`.
+- **Files:** `features/web3/types/web3.types.ts`, `features/web3/context/Web3Provider.tsx`, `features/web3/lib/suiTreasuryContract.ts`, `features/web3/hooks/useSuiTreasury.ts`, `features/web3/index.ts`
+- Added `signAndExecuteSuiTransaction()` to `useWeb3()` supporting Wallet Standard `sui:signAndExecuteTransaction` (with `sui:signAndExecuteTransactionBlock` fallback) and automatic post-tx balance refresh.
+- Added exact `parseSuiToMist()` (`BigInt`), `parseHexBytes()`, `fetchSuiAdminCapId()` (`suix_getOwnedObjects` filtered by `AdminCap`), `useSuiAdminCap()`, `useSuiTreasuryMutations()`, and Programmable Transaction builders for:
+  - `deposit`
+  - `create_allocation`
+  - `disburse`
+  - `record_audit_checkpoint`
+
+### 5. Interactive Deposit & Admin Operations Modals (`/dashboard`)
+- **Files:** `features/dashboard/components/SuiDepositModal.tsx`, `features/dashboard/components/SuiAdminActionsModal.tsx`, `features/dashboard/components/OnChainTreasuryPanel.tsx`
+- **Deposit SUI:** Any connected Sui wallet can deposit SUI + public memo; automatically refreshes summary & events and links to the confirmed transaction on Suiscan.
+- **Admin Controls (`AdminCap`-gated):** Automatically unlocks when the connected Sui wallet owns `AdminCap`, offering 3 tabs (`Allocate Budget`, `Disburse Funds`, `Audit Checkpoint`) with client-side validation (unallocated cap check, `0x` address format, 32-byte Merkle root + SHA-256 helper, safe `https://` / `ipfs://` URI validation).
+
