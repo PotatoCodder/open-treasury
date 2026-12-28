@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 
+import { WalletConnectButton } from "@/features/web3";
+
 import type { DashboardSectionId } from "../types/dashboard.types";
 import { CefiInsightsPanel } from "./CefiInsightsPanel";
 import { ContributionAnalytics } from "./ContributionAnalytics";
 import { DashboardShell } from "./DashboardShell";
 import { ImportantNotifications } from "./ImportantNotifications";
+import { OnChainTreasuryPanel } from "./OnChainTreasuryPanel";
 import { UserContributionsTable } from "./UserContributionsTable";
 
 /**
@@ -47,6 +50,7 @@ export function DashboardView() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
+            <WalletConnectButton variant="desktop" surface="light" />
             <ImportantNotifications
               onSelectCefi={() => handleSelectSection("cefi-insights")}
             />
@@ -65,6 +69,9 @@ export function DashboardView() {
             isHighlighted={activeSection === "cefi-insights"}
           />
         </div>
+
+        {/* Live Sui Move On-Chain Ledger & Transparency Events */}
+        <OnChainTreasuryPanel isHighlighted={activeSection === "on-chain"} />
 
         {/* Full-Width User Contributions Ledger */}
         <UserContributionsTable

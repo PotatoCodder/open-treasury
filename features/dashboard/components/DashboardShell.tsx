@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   BarChart3,
+  Blocks,
   LogOut,
   Menu,
   ShieldCheck,
@@ -28,6 +29,12 @@ const NAV_LINKS: {
   icon: typeof BarChart3;
 }[] = [
   { id: "analytics", label: "Analytics", href: "#analytics", icon: BarChart3 },
+  {
+    id: "on-chain",
+    label: "On-Chain Ledger",
+    href: "#on-chain",
+    icon: Blocks,
+  },
   {
     id: "contributions",
     label: "Contributions",
